@@ -6,7 +6,9 @@ find out by reading a diff. Newest first.
 
 ## Unreleased
 
-_(nothing yet)_
+- **Docs: qrp-shadcdn.** The README and the site now link to
+  [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
+  built on qrp, and its live demo.
 
 ## 0.15.1
 

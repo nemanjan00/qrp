@@ -15,7 +15,7 @@ A data-first, declarative frontend framework for the browser — reactivity is a
 [![types](https://img.shields.io/badge/TypeScript-.d.ts_included-ffb23e?style=flat-square&labelColor=0a0d12)](#-typescript)
 [![license](https://img.shields.io/npm/l/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=34d399)](LICENSE)
 
-**[🚀 Getting started](docs/GETTING-STARTED.md)** · **[📦 npm](https://www.npmjs.com/package/@nemanjan00/qrp)** · **[▶ Live demo](https://qrp.nemanja.top/)** · **[📖 API reference](docs/API.md)** · **[📝 Changelog](CHANGELOG.md)** · **[💡 Why it exists](#-why-it-exists)**
+**[🚀 Getting started](docs/GETTING-STARTED.md)** · **[📦 npm](https://www.npmjs.com/package/@nemanjan00/qrp)** · **[▶ Live demo](https://qrp.nemanja.top/)** · **[🧩 shadcn components](https://qrp-shadcdn.onrender.com/)** · **[📖 API reference](docs/API.md)** · **[📝 Changelog](CHANGELOG.md)** · **[💡 Why it exists](#-why-it-exists)**
 
 </div>
 
@@ -444,6 +444,18 @@ unused exports tree-shake away.
 | `@nemanjan00/qrp/utils/*` | Pure data helpers for dashboards: `memoize` (+ttl/invalidate), `lru`, `cache`, `paginate`, `limit` (concurrency/rate/timeout), `debounce`/`throttle`, `validate`, `loadScript` |
 | `@nemanjan00/qrp/proto` | Prototype-level enhancement (objects & `__proto__`, no classes): `findProto`, `wrapMethod`, `onceOnly`, `delegate` |
 | `qrp.css` | Optional minimal baseline (design tokens + semantic classes). Link it yourself. |
+
+### 🧩 Ready-made components: qrp-shadcdn
+
+qrp ships behaviors, not styled components. If you want a finished component
+set, **[qrp-shadcdn](https://www.npmjs.com/package/@nemanjan00/qrp-shadcdn)** is
+50+ [shadcn/ui](https://ui.shadcn.com) components (Dialog, Select, Combobox,
+DataTable, Sidebar, Chart, Sonner and the rest) built on qrp, with the same look
+and class strings. **[▶ See them live](https://qrp-shadcdn.onrender.com/)**.
+
+```sh
+npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn
+```
 
 ## 📊 Performance
 
