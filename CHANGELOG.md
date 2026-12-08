@@ -4,6 +4,27 @@ All notable changes to `@nemanjan00/qrp`. Pre-1.0, so **breaking changes can lan
 in a minor/patch** — they're marked ⚠️ **BREAKING** here so you never have to
 find out by reading a diff. Newest first.
 
+## Unreleased
+
+- **Dev mode: a warning when a one-time read goes stale.** The package has a
+  `development` export condition that loads a dev build (`dist/dev/`); Vite's
+  dev server and webpack in development mode use it automatically, Node takes
+  `--conditions=development`, and unbuilt source reads
+  `globalThis.__QRP_DEV__ = true`. When a component reads a state key as a
+  plain value into `el()` or an `` html`` `` hole (`el("p", {}, s.count)`,
+  `{ class: s.active ? "a" : "b" }`, `...s.rows.map(…)`) and that key is
+  later written while the component is mounted, it logs one
+  `qrp: .count changed (0 → 1), but <p> still shows a one-time read of it …`
+  per read site, with the file:line of the read and the fix (a `() =>` thunk,
+  or `untracked()` for a deliberate one-time read). Static data in state,
+  thunks, effects, event handlers, `state()` initial values and
+  read-then-write counters never warn.
+- **Dev mode also warns** when a `when()` condition returns a fresh but equal
+  object (the branch rebuilds for nothing), on `bind` to an object that isn't
+  `state()`, and on an `on*` prop that isn't a function (`onclick: save()`).
+- **The production build is unchanged.** Dev code is stripped from `dist/`
+  at build time; the core is the same size as in 0.16.0.
+
 ## 0.16.0
 
 Fixes and options found by the qrp-shadcdn ReUI port.

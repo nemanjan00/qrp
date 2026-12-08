@@ -3,6 +3,19 @@
  * Core: reactivity (`state`/`effect`/`derive`/`onChange`), DOM (`el`/`reactive`/`bind`),
  * keyed lists (`list`), conditionals (`when`), components (`mount`/`scope`),
  * and HTML5 routing. `import … from "@nemanjan00/qrp"`.
+ *
+ * **Dev mode.** The package's `development` export condition loads a dev build
+ * (`dist/dev/`) that `console.warn`s about silent mistakes; the default build
+ * carries none of that code. Vite's dev server and webpack in development mode
+ * pick the dev build automatically; in Node pass `--conditions=development`;
+ * with unbuilt source set `globalThis.__QRP_DEV__ = true` before the first
+ * import. It warns when a key you read as a plain value into `el()`/`` html`` ``
+ * (`el("p", {}, s.count)`) is later written while that component is mounted —
+ * the snapshot just went stale, wrap it in `() =>`; when a `when()` condition
+ * returns a fresh-but-equal object (rebuilding its branch for nothing); on
+ * `bind` to a non-state object; and on an `on*` prop that isn't a function
+ * (`onclick: save()`). Reads in thunks, effects, event handlers, `untracked()`
+ * and `state()` initial values never warn. See docs/SHARP-EDGES.md.
  */
 
 // --- shared types ----------------------------------------------------------
@@ -142,7 +155,9 @@ export function onEffectError(handler: (error: unknown, context: EffectErrorCont
 /**
  * Read state inside fn WITHOUT tracking it as a dependency. Because tracking is
  * transitive, this is how you call a function that reads unrelated state from
- * inside an effect without subscribing to it.
+ * inside an effect without subscribing to it. It also marks a deliberate
+ * one-time read for dev mode: `el("p", {}, untracked(() => s.name))` never
+ * warns about a stale snapshot.
  * @example
  * effect(() => {
  * 	theme.revision;         // the ONE dependency this effect wants

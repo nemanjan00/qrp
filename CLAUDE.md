@@ -88,6 +88,18 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   On load the core registers itself under `Symbol.for("qrp.core")` on
   `globalThis` and `console.warn`s if a copy is already there (two cores don't
   share reactivity — consumers hit this mixing CDN URLs).
+  **Dev mode** (`DEV`, from `__QRP_DEV__`): `dist/dev/` is a second, unminified
+  build with `__QRP_DEV__` defined true, reached through the `development`
+  export condition; `dist/` defines it false and esbuild strips every
+  `if(DEV)` block and the `dev*` helpers (test/dev-off.test.js guards that).
+  The `const DEV` line must stay the module's FIRST statement or esbuild
+  won't inline it (html/index.js spells the check inline because its import
+  comes first). Dev warns when a key read as a plain value into `el()`/
+  `` html`` `` (claimed by stack position or by value) is later WRITTEN while
+  its scope is alive — never at build time, so static data never warns; also
+  fresh-equal `when()` keys, `bind` to non-state, non-function `on*` props.
+  qrp's own when()/list() builds go through `untracked` with `devInternal`
+  set so user render code inside them is still checked.
 - `html/index.js` — author DOM as HTML strings, three forms: `` html`` `` /
   `html()` (inline `${}` holes), `html.template("…#{field}…")` (STORABLE — parsed
   once, filled from a data object, reactive with state), and `ref(value)` (opt-in
@@ -249,6 +261,7 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   `dist/` is gitignored (rebuilt on pack/publish). The consumer still runs zero
   build. (No code-splitting: the opaque `chunk-*.js` files it produced made
   self-hosting on a plain static server confusing — the user rejected chunking.)
+  `dist/dev/` (the dev build) is excluded from the measured sizes.
 - NOTE (future / "another day"): `.d.ts` could be *generated* from JSDoc to make
   the code the single source — verified `tsc --declaration --allowJs` emits
   `.d.ts` from JSDoc, but `any`-heavy without `@template` generics. Enriching

@@ -265,6 +265,22 @@ value was passed where a function was meant. The whole model on one screen:
 | `table({ rows: () => s.rows })` | ✓ | thunk |
 | `table({ rows: s.rows })` | ✗ | frozen at that value |
 
+### Let dev mode catch it for you
+
+Run your app on qrp's **dev build** and it tells you when a snapshot goes stale.
+Vite's dev server and webpack in development mode pick it up automatically (the
+package's `development` export condition); in Node, pass
+`--conditions=development`. Write `el("p", {}, s.count)`, change `s.count`
+while the page is up, and the console says:
+
+```
+qrp: .count changed (0 → 1), but <p> still shows a one-time read of it (passed as a child) — read at Counter (src/counter.js:12:30). A plain value is a snapshot; wrap the expression in a thunk (() => …) so it updates, or use untracked(() => …) to mark a one-time read. See docs/SHARP-EDGES.md, "Reactivity".
+```
+
+It only speaks up when the key is actually written, so static data that happens
+to live in state is never flagged; wrap a read you *mean* to take once in
+`untracked(() => s.name)`. The production build has none of this code.
+
 ### The `...arr.map()` footgun
 
 This is the one that costs people fifteen minutes, because it *looks* right — it

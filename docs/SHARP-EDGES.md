@@ -114,6 +114,38 @@ table({ rows: store.rows })         // ✗ frozen at the value it had then
 If something "won't update," this is the first thing to check: did you pass a
 value where a `() =>` thunk was meant?
 
+**Dev mode points at the stale snapshot for you.** qrp's dev build (the
+package's `development` export condition — Vite's dev server and webpack in
+development mode use it; Node takes `--conditions=development`; unbuilt source
+reads `globalThis.__QRP_DEV__ = true`) records each plain value a component
+reads from state and hands to `el()` or an `` html`` `` hole. When that key is
+later **written** while the component is still mounted, it warns once per read
+site with the key, the old and new value, the element and the file:line of the
+read:
+
+```
+qrp: .count changed (0 → 1), but <p> still shows a one-time read of it (passed as a child) — read at Counter (src/counter.js:12:30). …
+```
+
+Nothing is reported until the value actually changes, so static data in state
+(config, a `list()` over a constant array) stays quiet. Never reported: reads
+in thunks and effects, event handlers, `untracked(() => …)` (the way to say "I
+mean to read this once"), values passed to `state()`, a `when()` branch or
+`list()` row that the write rebuilds anyway, and a read-then-write of the same
+key (`tick.version += 1`). Reads inside a helper you call from `el()`'s
+arguments (`el("p", {}, label(item))`) are only caught when the helper returns
+the value unchanged. A `list()` row reading `item.title` as a plain value is
+flagged when that item is replaced or mutated: the row is kept and its item
+updated in place, so the field needs a thunk too. The default build
+contains none of this code (it's stripped at build time), so production pays
+nothing.
+
+The dev build also warns about three other silent mistakes: a `when()`
+condition that returns a fresh but equal object (the branch is rebuilt for
+nothing, see "`when()` is value-keyed" below), `bind: [obj, key]` on an object
+that isn't `state()` (the control never sees changes), and an `on*` prop that
+isn't a function (`onclick: save()` calls `save` once and adds no listener).
+
 **`...arr.map()` is the most convincing version of that mistake.** It *reads*
 reactive state, so it looks like it should track — but the spread runs at the
 call site, before `el()` is invoked, so `el` only ever sees a fixed list of
