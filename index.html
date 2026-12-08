@@ -131,6 +131,11 @@
 		.loader-fill { height: 100%; background: var(--accent); transition: width .3s; }
 		.view-panel { min-height: 90px; }
 
+		/* ecosystem (qrp-shadcdn) */
+		.eco-num { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+		.eco-cta { justify-content: flex-start; margin-top: 1.6rem; }
+		.eco-note { color: var(--muted); font-size: 0.82rem; margin: 1.2rem 0 0; }
+
 		footer { border-top: 1px solid var(--border); padding: 3rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
 		.dim { color: var(--muted); }
 		table.qrp-table { font-size: 0.85rem; }
@@ -172,7 +177,7 @@
 				<a href="./api.html">API</a>
 				<a href="./styling.html">Styling</a>
 				<a href="./recipes.html">Recipes</a>
-				<a href="https://qrp-shadcdn.onrender.com/" target="_blank">Components</a>
+				<a href="https://qrp-shadcdn.onrender.com/" target="_blank" rel="noopener">Components</a>
 				<a href="https://github.com/nemanjan00/qrp" target="_blank">GitHub</a>
 				<span class="dim" id="net"></span>
 			</div>
@@ -210,7 +215,7 @@
 	<footer>
 		<p><b style="color:var(--accent)">qrp</b> — a data-first, declarative frontend framework.</p>
 		<p>Zero runtime deps · build-optional · <span id="foot-stats"></span></p>
-		<p>Want styled components? <a href="https://qrp-shadcdn.onrender.com/" target="_blank">qrp-shadcdn</a> — shadcn/ui on qrp, no React.</p>
+		<p>Want styled components? <a href="https://qrp-shadcdn.onrender.com/" target="_blank" rel="noopener">qrp-shadcdn</a> — shadcn/ui components, ReUI primitives, patterns, blocks and templates on qrp, no React.</p>
 		<p class="dim" style="margin-top:1.5rem">Named after QRP — the ham-radio practice of getting the job done with the least possible power. · This whole page is built with qrp.</p>
 	</footer>
 
@@ -1143,6 +1148,30 @@ effect(() => applyTheme(
 					el("div", { class: "icon" }, m[0]),
 					el("h3", {}, m[1]),
 					el("p", {}, m[2]))))));
+
+		// ============================================================ ECOSYSTEM
+		// qrp-shadcdn's numbers: its site/llms.txt and docs (keep in sync on release)
+		const SHADCDN = "https://qrp-shadcdn.onrender.com";
+		const ecosystem = [
+			["68", "shadcn/ui components", "Dialog, Select, Combobox, Data Table, Sidebar, Chart… same class strings and composition, real DOM.", "/components/"],
+			["27", "ReUI primitives", "Data Grid, Filters, Event Calendar, Gantt, Kanban, Stepper and more, from a separate /reui entry.", "/components/"],
+			["1,265", "patterns", "ReUI's examples, ported one file each and checked against ReUI's React rendering, step by step.", "/patterns/"],
+			["261", "blocks + 6 templates", "All 129 shadcn/ui blocks plus 132 more; full-page starters as runnable Vite projects.", "/blocks/"],
+			["9", "looks", "new-york plus eight more (vega, nova, maia, lyra…), one import restyles everything.", "/docs/styling/"],
+			["16", "MCP tools", "A local MCP server, an Agent Skill, a shadcn registry (npx shadcn add @qrp/…) and llms.txt.", "/docs/mcp/"]
+		];
+		app.appendChild(section("ecosystem", "Ecosystem", "Styled components: qrp-shadcdn.",
+			"shadcn/ui, without React. A component library on qrp's core: import it from npm and let your bundler tree-shake it, or copy the source in with the shadcn CLI.",
+			el("div", { class: "grid" }, ...ecosystem.map(([num, label, text, path]) =>
+				el("a", { class: "card", href: SHADCDN + path, target: "_blank", rel: "noopener", style: "color:inherit" },
+					el("div", { class: "eco-num" }, num),
+					el("h3", {}, label),
+					el("p", {}, text)))),
+			el("div", { class: "cta eco-cta" },
+				el("a", { class: "btn btn-primary", href: SHADCDN + "/docs/", target: "_blank", rel: "noopener" }, "Read the docs →"),
+				el("a", { class: "btn", href: SHADCDN + "/", target: "_blank", rel: "noopener" }, "Live demo"),
+				el("a", { class: "btn", href: "https://github.com/nemanjan00/qrp-shadcdn", target: "_blank", rel: "noopener" }, "GitHub")),
+			el("p", { class: "eco-note" }, "Components ported from shadcn/ui (MIT); components and patterns ported from ReUI by Keenthemes (MIT). Neither project endorses qrp-shadcdn.")));
 
 		// footer stats
 		document.getElementById("foot-stats").textContent = "~6.2 KB min+gzip core · 540 tests · built with qrp";
