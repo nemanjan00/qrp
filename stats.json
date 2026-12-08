@@ -4,7 +4,7 @@
 	"libraryKB": 34.9,
 	"coreSourceKB": 27,
 	"modules": 39,
-	"tests": 566,
+	"tests": 567,
 	"esp32": {
 		"appKB": 14.2,
 		"pageKB": 18.9,

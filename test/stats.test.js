@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { render, toKB, shieldsText, firstDiff } from "../bin/regions/index.js";
+import { markersInterruptingParagraphs } from "../bin/stats.js";
 
 // bin/stats.js rewrites the published numbers through these marked regions.
 
@@ -43,4 +44,25 @@ test("stats helpers: KB rounding and shields.io escaping", () => {
 
 test("stats helpers: firstDiff names the first differing line", () => {
 	assert.match(firstDiff("a\nb\nc", "a\nB\nc"), /^line 2:\n {4}- b\n {4}\+ B$/);
+});
+
+test("stats markers: a marker starting a markdown line after a non-blank line is reported (it would end the paragraph)", () => {
+	const md = [
+		"# Title",
+		"",
+		"[![a](x)](y)",
+		"<!-- stats:badge-core -->[![b](x)](y)<!-- /stats -->",
+		"",
+		"<!-- stats:badge-tests -->ok after a blank line<!-- /stats -->",
+		"text then <!-- stats:core -->~6 KB<!-- /stats --> mid-line",
+		"   <!-- stats:core -->indented up to 3 spaces still counts<!-- /stats -->",
+		"",
+		"```md",
+		"before",
+		"<!-- stats:core -->inside a code fence is fine<!-- /stats -->",
+		"```"
+	].join("\n");
+
+	assert.deepEqual(markersInterruptingParagraphs(md), [4, 8]);
+	assert.deepEqual(markersInterruptingParagraphs("<!-- stats:a -->first line<!-- /stats -->"), []);
 });
