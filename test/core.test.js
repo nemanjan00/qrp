@@ -555,3 +555,20 @@ test("el(): clearing htmlFor removes the for attribute", () => {
 
 	assert.equal(label.hasAttribute("for"), false);
 });
+
+test("a reactive child that is a DocumentFragment counts as its nodes", () => {
+	const s = state({ on: true });
+	const frag = () => {
+		const f = document.createDocumentFragment();
+
+		f.append(el("b"), el("i"));
+
+		return f;
+	};
+	const view = el("div", {}, () => (s.on ? frag() : "off"));
+
+	assert.equal(view.querySelectorAll("b, i").length, 2);
+	s.on = false;
+	assert.equal(view.textContent, "off");
+	assert.equal(view.querySelectorAll("b, i").length, 0);
+});

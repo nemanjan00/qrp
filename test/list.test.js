@@ -612,3 +612,35 @@ test("a row rendering a nested list() keeps its inner rows through outer reorder
 	s.groups = [s.groups[1]];
 	assert.deepEqual(texts(ul), ["a0", "a1", "a2"]);
 });
+
+// --- DocumentFragment rows --------------------------------------------------
+
+const fragment = (...nodes) => {
+	const frag = document.createDocumentFragment();
+
+	frag.append(...nodes);
+
+	return frag;
+};
+
+test("list(): rows that return a DocumentFragment build, reorder and remove", () => {
+	const s = state({ items: [1, 2, 3] });
+	const view = el("ul", {}, list(() => s.items, (x) => x, (x) => fragment(el("li", {}, String(x)), el("li", { class: "sub" }, x + "b"))));
+	const texts = () => [...view.querySelectorAll("li")].map((node) => node.textContent);
+
+	assert.deepEqual(texts(), ["1", "1b", "2", "2b", "3", "3b"]);
+
+	s.items = [3, 1];
+	assert.deepEqual(texts(), ["3", "3b", "1", "1b"]);
+
+	s.items = [];
+	assert.deepEqual(texts(), []);
+});
+
+test("list(): a single-node fragment row is removable", () => {
+	const s = state({ items: [1] });
+	const view = el("ul", {}, list(() => s.items, (x) => x, (x) => fragment(el("li", {}, String(x)))));
+
+	s.items = [];
+	assert.equal(view.querySelectorAll("li").length, 0);
+});

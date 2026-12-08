@@ -180,3 +180,13 @@ test("html.template on* hole calls the current handler", () => {
 	assert.equal(calls, 1);
 	assert.equal(other, 1);
 });
+
+test("html``: a multi-root template works as a when() branch", () => {
+	const s = state({ on: true });
+	const view = el("div", {}, when(() => s.on, () => html`<b>a</b><i>b</i>`, () => html`<span>off</span>`));
+
+	assert.equal(view.querySelectorAll("b, i").length, 2);
+	s.on = false;
+	assert.equal(view.querySelectorAll("b, i").length, 0);
+	assert.equal(view.querySelector("span").textContent, "off");
+});

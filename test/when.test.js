@@ -259,3 +259,51 @@ test("when does not crash after its container is cleared", () => {
 	assert.doesNotThrow(() => { s.on = true; });
 	assert.equal(host.childNodes.length, 0);
 });
+
+// --- DocumentFragment children ---------------------------------------------
+
+const fragment = (...nodes) => {
+	const frag = document.createDocumentFragment();
+
+	frag.append(...nodes);
+
+	return frag;
+};
+
+test("when(): a branch that returns a DocumentFragment swaps and disposes cleanly", () => {
+	const s = state({ on: true });
+	const view = el("div", {}, when(
+		() => s.on,
+		() => fragment(el("b", {}, "a"), el("i", {}, "b")),
+		() => el("span", {}, "off")
+	));
+
+	assert.equal(view.querySelectorAll("b, i").length, 2);
+
+	s.on = false;
+	assert.equal(view.querySelectorAll("b, i").length, 0, "the fragment's nodes left with the branch");
+	assert.equal(view.querySelector("span").textContent, "off");
+
+	s.on = true;
+	assert.equal(view.querySelectorAll("b, i").length, 2);
+});
+
+test("when(): fragment branch nodes are removed when the owner disposes", () => {
+	const s = state({ on: true });
+	const root = el("div");
+	const handle = mount(root, () => el("section", {}, when(() => s.on, () => fragment(el("b"), el("i")))));
+	const section = root.querySelector("section");
+
+	handle.dispose();
+	assert.equal(section.querySelectorAll("b, i").length, 0);
+});
+
+test("a thunk child returning a DocumentFragment re-renders in place", () => {
+	const s = state({ n: 0 });
+	const view = el("div", {}, () => fragment(el("b", {}, String(s.n)), el("i", {}, "x")));
+
+	s.n = 1;
+	s.n = 2;
+	assert.deepEqual([...view.querySelectorAll("b")].map((node) => node.textContent), ["2"]);
+	assert.equal(view.querySelectorAll("i").length, 1);
+});

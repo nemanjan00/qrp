@@ -859,6 +859,7 @@ const setAttr = (node, key, value) => {
 
 const TEXT_NODE = 3;
 const COMMENT_NODE = 8;
+const FRAGMENT_NODE = 11;
 
 /**
  * The renderable protocol. Any object with a `[renderable](parent)` method
@@ -900,12 +901,14 @@ const toNodes = (value) => {
 	}
 
 	// A reactive() proxy: unwrap to the real node the DOM will accept.
-	if(value && value[NODE_RAW]) {
-		return [value[NODE_RAW]];
-	}
+	const node = (value && value[NODE_RAW]) || value;
 
-	if(value instanceof Node) {
-		return [value];
+	// A DocumentFragment (html`<a/><b/>`, a component that returns several
+	// roots) empties itself on insert, so remembering the fragment would leave
+	// the caller holding an empty shell it can't remove or move — track the
+	// nodes it carries instead.
+	if(node instanceof Node) {
+		return node.nodeType === FRAGMENT_NODE ? [...node.childNodes] : [node];
 	}
 
 	return [document.createTextNode(String(value))];

@@ -6,6 +6,14 @@ find out by reading a diff. Newest first.
 
 ## Unreleased
 
+Fixes and options found by the qrp-shadcdn ReUI port.
+
+- **A `DocumentFragment` works in every child position.** A `when()` branch, a
+  reactive child (`() => frag`) or a `list()` row that returned a fragment
+  (a multi-root `` html`<b/><i/>` ``, a component with several roots) threw
+  `node.remove is not a function` on the first update and left the old nodes
+  behind; a `list()` with two or more fragment rows threw on its first render.
+  qrp now tracks the fragment's children instead of the empty fragment.
 - **Docs: qrp-shadcdn.** The README and the site now link to
   [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
   built on qrp, and its live demo.

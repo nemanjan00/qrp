@@ -176,6 +176,14 @@ child) instead. If you do it by accident, it no longer fails silently: the marke
 stringifies to a `[qrp when() — render via el()/mount(), …]` breadcrumb and logs a
 `console.warn` at the call site.
 
+**A `DocumentFragment` counts as the nodes inside it.** A multi-root
+`` html`<b/><i/>` ``, or a component that returns a fragment, works as a `when()`
+branch, a reactive child or a `list()` row: qrp tracks the fragment's children,
+because the fragment itself is empty once inserted. (Before 0.16 this threw
+`node.remove is not a function` on the first update.) Holding on to the fragment
+yourself has the same problem — after it's inserted, its children live in the
+parent, not in the fragment.
+
 **`when()` is value-keyed.** It re-renders when the condition's *value* changes
 (by `Object.is`), so `when(() => state.tab, tab => TABS[tab]())` switches tabs.
 The edge: if the value is an object whose *identity* changes on every read, that
