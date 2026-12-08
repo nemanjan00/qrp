@@ -339,6 +339,72 @@ test("anchored: pointAt anchors at a viewport point", () => {
 	floating.remove();
 });
 
+test("anchored: places by the layout box, not a transformed (zoom-in) rect", () => {
+	const trigger = { getBoundingClientRect: () => rect(500, 100, 40, 30) };
+	const floating = el("div", {});
+
+	// Layout box 320x200; mid-animation scale(.95) shrinks the rect to 304x190.
+	Object.defineProperty(floating, "offsetWidth", { value: 320 });
+	Object.defineProperty(floating, "offsetHeight", { value: 200 });
+	floating.getBoundingClientRect = () => rect(0, 0, 304, 190);
+	document.body.append(floating);
+
+	const dispose = anchored(trigger, floating, { align: "end" });
+
+	assert.equal(floating.style.left, "220px", "540 - 320, not 540 - 304");
+	dispose();
+
+	// Sub-pixel rect sizes keep the rect (offset* is rounded).
+	const exact = el("div", {});
+
+	Object.defineProperty(exact, "offsetWidth", { value: 101 });
+	exact.getBoundingClientRect = () => rect(0, 0, 100.6, 50);
+	document.body.append(exact);
+
+	const disposeExact = anchored(trigger, exact, { align: "end", alignOffset: 0 });
+
+	assert.equal(exact.style.left, Math.round(540 - 100.6) + "px");
+	disposeExact();
+	floating.remove();
+	exact.remove();
+});
+
+test("anchored: fallbackAxisSide tries the perpendicular sides when neither main side fits", () => {
+	const tall = [300, window.innerHeight - 100];
+	const trigger = rect(100, window.innerHeight / 2 - 15, 120, 30);
+
+	const stays = placed(trigger, tall, { side: "bottom" });
+
+	assert.equal(stays.side, "bottom", "default: stays on the main axis");
+
+	const end = placed(trigger, tall, { side: "bottom", fallbackAxisSide: "end" });
+
+	assert.equal(end.side, "right");
+	assert.equal(end.left, 100 + 120 + 4);
+	assert.ok(end.top >= 0 && end.top + tall[1] <= window.innerHeight, "shifted on screen along the new cross axis");
+
+	// Not enough room on the right: "end" falls through to the left.
+	const nearRight = placed(rect(window.innerWidth - 150, window.innerHeight / 2 - 15, 120, 30), tall, { side: "bottom", fallbackAxisSide: "end" });
+
+	assert.equal(nearRight.side, "left");
+
+	const start = placed(rect(400, window.innerHeight / 2 - 15, 120, 30), tall, { side: "top", fallbackAxisSide: "start" });
+
+	assert.equal(start.side, "left");
+
+	// The main axis still wins whenever one of its sides fits.
+	const fits = placed(trigger, [300, 100], { side: "bottom", fallbackAxisSide: "end" });
+
+	assert.equal(fits.side, "bottom");
+});
+
+test("anchored: fallbackAxisSide with nothing fitting picks the least overflow", () => {
+	const huge = [window.innerWidth, window.innerHeight];
+	const at = placed(rect(10, 10, 20, 20), huge, { side: "top", fallbackAxisSide: "end" });
+
+	assert.equal(at.side, "bottom", "bottom and right tie for least overflow; the main axis comes first");
+});
+
 // --- disclosure -------------------------------------------------------------
 
 test("disclosure toggles reactive state and wires aria", () => {

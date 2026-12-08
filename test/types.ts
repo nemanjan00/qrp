@@ -181,6 +181,7 @@ const pop = el("div");
 const stopFollow = anchored(el("button"), pop, { side: "right", align: "center", sideOffset: 8, alignOffset: 2, collisionPadding: 8 });
 stopFollow.update();
 anchored(pointAt(10, 20), pop, { placement: "top", gap: 2, avoidCollisions: false });
+anchored(el("button"), pop, { side: "bottom", fallbackAxisSide: "end" });
 
 const undoLayer: () => void = dismissable(pop, (event: Event) => event, { inside: [el("button")], modal: true });
 undoLayer();

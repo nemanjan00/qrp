@@ -18,6 +18,16 @@ Fixes and options found by the qrp-shadcdn ReUI port.
   where the browser has it (Chromium 133+: focus, iframes and running
   animations survive the move); elsewhere, an element that lost focus to
   `<body>` because its row moved gets it back (`preventScroll`).
+- **`anchored()` places by the layout box.** It used `getBoundingClientRect`,
+  which a running `zoom-in-95` entry animation shrinks by up to 5%, so
+  `align: "end"`/`"center"` and `side: "top"`/`"left"` popups landed off by
+  that much until something repositioned them. `offsetWidth`/`offsetHeight` are
+  used when they differ from the rect by a pixel or more.
+- **New `anchored()` option `fallbackAxisSide: "start" | "end"`.** When neither
+  the preferred side nor its opposite fits, the perpendicular sides are tried
+  (Floating UI's `fallbackAxisSideDirection`, which Base UI uses); if nothing
+  fits, the side that overflows least wins. Default `"none"` keeps the old
+  behavior.
 - **Docs: qrp-shadcdn.** The README and the site now link to
   [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
   built on qrp, and its live demo.

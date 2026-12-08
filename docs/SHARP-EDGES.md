@@ -281,6 +281,15 @@ const remove = portal(dialog);
 const close = () => { dispose(); remove(); };   // effects + DOM both gone
 ```
 
+**`anchored()` measures the layout box, not the animated one.** An entry
+animation that scales the popup (`zoom-in-95`) shrinks `getBoundingClientRect`
+while it runs; `anchored()` uses `offsetWidth`/`offsetHeight` when they differ
+from the rect by a pixel or more, so `align: "end"` and a flipped popup land
+where they will be once the animation ends. It only flips along the main axis
+by default: a popup taller than the room above *and* below stays put and
+overflows — pass `fallbackAxisSide: "end"` (or `"start"`) to let it move beside
+the trigger instead.
+
 **Dismissables stack.** Every live `dismissable` is a layer; Escape closes only
 the most recently opened one, and an outside click closes layers from the top
 until it reaches the one it landed in. That's what makes a popover inside a

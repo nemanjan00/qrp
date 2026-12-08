@@ -17,6 +17,14 @@ export interface AnchoredOptions {
 	collisionPadding?: number;
 	/** Flip to the opposite side and shift along the cross axis to stay on screen (default true). */
 	avoidCollisions?: boolean;
+	/**
+	 * When neither the preferred side nor its opposite fits, try the
+	 * perpendicular sides (Floating UI's `fallbackAxisSideDirection`): "end" tries
+	 * right then left for a top/bottom popup (left then right in RTL) and bottom
+	 * then top for a left/right one; "start" the reverse. If nothing fits, the
+	 * side that overflows least wins. Default "none" (stay on the main axis).
+	 */
+	fallbackAxisSide?: "none" | "start" | "end";
 	/** Size the floating element to the trigger's width (dropdown-spans-input). */
 	matchWidth?: boolean;
 }
@@ -26,6 +34,11 @@ export interface AnchoredDispose { (): void; update(): void; }
 /**
  * Position `floating` next to `trigger`; returns an idempotent dispose() (with
  * .update()). Also auto-registers teardown with the current scope.
+ *
+ * The floating element is measured by its layout box (`offsetWidth`/
+ * `offsetHeight` when they differ from the bounding rect by a pixel or more),
+ * so an entry animation's scale transform (zoom-in-95) doesn't skew the
+ * placement while it runs.
  *
  * Writes `data-side` / `data-align` (the side actually used after flipping) and
  * the CSS variables `--qrp-transform-origin`, `--qrp-anchor-width`,
