@@ -9,9 +9,7 @@ qrp is a small reactive library for the browser: state is a `Proxy`, `el()` retu
 [![npm](https://img.shields.io/npm/v/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=ffb23e&logo=npm)](https://www.npmjs.com/package/@nemanjan00/qrp)
 [![CI](https://img.shields.io/github/actions/workflow/status/nemanjan00/qrp/ci.yml?branch=master&style=flat-square&labelColor=0a0d12&label=CI)](https://github.com/nemanjan00/qrp/actions/workflows/ci.yml)
 [![dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)
-[![build step](https://img.shields.io/badge/build_step-optional-34d399?style=flat-square&labelColor=0a0d12)](#-what-is-qrp)
-<!-- stats:badge-core -->[![core size](https://img.shields.io/badge/core-~6.2_KB_min%2Bgzip-ffb23e?style=flat-square&labelColor=0a0d12)](#-performance)<!-- /stats -->
-<!-- stats:badge-tests -->[![tests](https://img.shields.io/badge/tests-566_passing-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)<!-- /stats -->
+[![build step](https://img.shields.io/badge/build_step-optional-34d399?style=flat-square&labelColor=0a0d12)](#-what-is-qrp) <!-- stats:badge-core -->[![core size](https://img.shields.io/badge/core-~6.2_KB_min%2Bgzip-ffb23e?style=flat-square&labelColor=0a0d12)](#-performance)<!-- /stats --> <!-- stats:badge-tests -->[![tests](https://img.shields.io/badge/tests-566_passing-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)<!-- /stats -->
 [![types](https://img.shields.io/badge/TypeScript-.d.ts_included-ffb23e?style=flat-square&labelColor=0a0d12)](#-typescript)
 [![license](https://img.shields.io/npm/l/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=34d399)](LICENSE)
 
