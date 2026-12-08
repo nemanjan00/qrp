@@ -4,7 +4,7 @@ All notable changes to `@nemanjan00/qrp`. Pre-1.0, so **breaking changes can lan
 in a minor/patch** — they're marked ⚠️ **BREAKING** here so you never have to
 find out by reading a diff. Newest first.
 
-## Unreleased
+## 0.16.0
 
 Fixes and options found by the qrp-shadcdn ReUI port.
 
