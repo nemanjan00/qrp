@@ -14,6 +14,10 @@ Fixes and options found by the qrp-shadcdn ReUI port.
   `node.remove is not a function` on the first update and left the old nodes
   behind; a `list()` with two or more fragment rows threw on its first render.
   qrp now tracks the fragment's children instead of the empty fragment.
+- **A keyed `list()` reorder keeps focus.** Rows are moved with `moveBefore`
+  where the browser has it (Chromium 133+: focus, iframes and running
+  animations survive the move); elsewhere, an element that lost focus to
+  `<body>` because its row moved gets it back (`preventScroll`).
 - **Docs: qrp-shadcdn.** The README and the site now link to
   [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
   built on qrp, and its live demo.

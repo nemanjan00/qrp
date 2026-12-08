@@ -326,6 +326,10 @@ export interface ListMarker<T> extends QrpRenderable {
  * — that row's nodes (including whatever a nested `when()` swaps in later) move
  * and are removed as a group, and `itemFor()` still resolves them.
  *
+ * A reorder moves as few rows as possible, with `moveBefore` where the browser
+ * has it; elsewhere an element that lost focus because its row moved is
+ * re-focused, so reordering under a focused control doesn't drop focus.
+ *
  * `keyFn` must return a **unique** key per item. Duplicate keys drop the row (two
  * items can't share one element) and `console.error` by default — tune with
  * `options.onDuplicateKey`. If `render` throws, the error propagates out of the

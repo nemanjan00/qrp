@@ -644,3 +644,72 @@ test("list(): a single-node fragment row is removable", () => {
 	s.items = [];
 	assert.equal(view.querySelectorAll("li").length, 0);
 });
+
+// --- focus across a keyed reorder ------------------------------------------
+
+test("list(): a reorder that moves the focused row keeps its focus", () => {
+	const s = state({ items: ["a", "b", "c"] });
+	const view = el("div", {}, list(() => s.items, (x) => x, (x) => el("button", { id: "focus-" + x }, x)));
+
+	document.body.append(view);
+
+	const button = view.querySelector("#focus-c");
+
+	button.focus();
+	s.items = ["c", "a", "b"];   // the LIS keeps a,b and moves c: the focused node
+
+	assert.equal(view.firstElementChild, button);
+	assert.equal(document.activeElement, button);
+	view.remove();
+});
+
+test("list(): focus another element took during a reorder is not pulled back", () => {
+	const s = state({ items: ["a", "b", "c"] });
+	const other = el("input");
+	const view = el("div", {}, list(() => s.items, (x) => x, (x) => el("button", { id: "took-" + x }, x)));
+
+	document.body.append(view, other);
+	view.querySelector("#took-c").focus();
+
+	// Stand-in for a blur handler that sends focus elsewhere while the row moves.
+	const insert = view.insertBefore.bind(view);
+
+	view.insertBefore = (node, ref) => {
+		const result = insert(node, ref);
+
+		other.focus();
+
+		return result;
+	};
+
+	s.items = ["c", "a", "b"];
+
+	assert.equal(document.activeElement, other);
+	view.remove();
+	other.remove();
+});
+
+test("list(): moves use moveBefore when the platform has it", () => {
+	const proto = HTMLElement.prototype;
+	const calls = [];
+
+	proto.moveBefore = function(node, ref) {
+		calls.push(node.textContent);
+
+		return this.insertBefore(node, ref);
+	};
+
+	try {
+		const s = state({ items: ["a", "b", "c"] });
+		const view = el("div", {}, list(() => s.items, (x) => x, (x) => el("p", {}, x)));
+
+		document.body.append(view);
+		s.items = ["c", "a", "b"];
+
+		assert.deepEqual(calls, ["c"], "a connected move goes through moveBefore");
+		assert.deepEqual([...view.children].map((node) => node.textContent), ["c", "a", "b"]);
+		view.remove();
+	} finally {
+		delete proto.moveBefore;
+	}
+});

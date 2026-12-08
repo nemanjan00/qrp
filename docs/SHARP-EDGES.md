@@ -184,6 +184,13 @@ because the fragment itself is empty once inserted. (Before 0.16 this threw
 yourself has the same problem — after it's inserted, its children live in the
 parent, not in the fragment.
 
+**A keyed reorder keeps focus.** `list()` moves as few rows as it can, and a
+moved row is detached and re-inserted, which drops focus from anything inside
+it. qrp moves rows with `moveBefore` where the browser has it (focus, iframes and
+running animations survive) and otherwise re-focuses the element that lost focus
+to `<body>`. Other per-node state (a text selection, a playing iframe) still
+resets on a browser without `moveBefore`.
+
 **`when()` is value-keyed.** It re-renders when the condition's *value* changes
 (by `Object.is`), so `when(() => state.tab, tab => TABS[tab]())` switches tabs.
 The edge: if the value is an object whose *identity* changes on every read, that

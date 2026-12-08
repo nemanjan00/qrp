@@ -1219,14 +1219,38 @@ const rowNodes = (entry) => {
 	return nodes;
 };
 
+// insertBefore detaches and re-inserts, which blurs a focused node inside the
+// row (and resets iframes, selection, running animations). moveBefore
+// (Chromium 133+) keeps all of that, but only between connected nodes.
+const place = (node, ref) => {
+	const parent = ref.parentNode;
+
+	if(parent.moveBefore && node.isConnected && parent.isConnected) {
+		parent.moveBefore(node, ref);
+	} else {
+		parent.insertBefore(node, ref);
+	}
+};
+
 const moveRow = (entry, ref) => {
 	if(entry.first === entry.last) {
-		ref.parentNode.insertBefore(entry.first, ref);
+		place(entry.first, ref);
 
 		return;
 	}
 
-	rowNodes(entry).forEach((node) => ref.parentNode.insertBefore(node, ref));
+	rowNodes(entry).forEach((node) => place(node, ref));
+};
+
+// Where moveBefore is missing, a moved row that held focus dropped it to
+// <body>: give it back. Focus the move didn't drop (another element took it,
+// the row is gone) is left alone.
+const restoreFocus = (focused) => {
+	const now = document.activeElement;
+
+	if(focused && focused !== now && focused.isConnected && (!now || now === document.body)) {
+		focused.focus({ preventScroll: true });
+	}
 };
 
 // Collect the range BEFORE disposing: a nested marker's onDispose removes its
@@ -1401,6 +1425,7 @@ const setupList = (parent, marker) => {
 		const sources = keys.map((key) => (previousIndex.has(key) ? previousIndex.get(key) : -1));
 		const stable = lisIndices(sources);
 
+		const focused = document.activeElement;
 		let ref = anchor;
 
 		for(let i = desired.length - 1; i >= 0; i--) {
@@ -1413,6 +1438,7 @@ const setupList = (parent, marker) => {
 			ref = entry.first;
 		}
 
+		restoreFocus(focused);
 		cache = next;
 	});
 };
