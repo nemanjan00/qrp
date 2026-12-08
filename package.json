@@ -1,6 +1,6 @@
 {
 	"name": "@nemanjan00/qrp",
-	"version": "0.16.0",
+	"version": "0.16.1",
 	"description": "Reactive UI on the real DOM: a small Proxy-based core, no build step, and shadcn/ui without React (via qrp-shadcdn). Zero runtime dependencies; works with any bundler (Vite/webpack/Rollup/esbuild) or none.",
 	"type": "module",
 	"license": "MIT",
