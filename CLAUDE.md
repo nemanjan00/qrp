@@ -74,7 +74,11 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   runaway-effect guard tears down an effect that writes state it reads; tune with
   `effect(fn, { loopLimit })`; with NO handler registered the failure is
   `console.error`'d by default — no silent blank pages), DOM (`el`, `reactive`, `bind`,
-  `clear`), keyed lists (`list` — element reuse + `itemFor` delegation; a
+  `clear`; a boolean `aria-*` attribute is written "true"/"false", and a
+  DocumentFragment child counts as its child nodes everywhere — `toNodes`
+  flattens it), keyed lists (`list` — element reuse + `itemFor` delegation;
+  moves rows with `moveBefore` where available, else re-focuses an element
+  whose row move dropped focus to <body>; a
   replacement item under a surviving key is rebound in place, or the row is
   REBUILT when the item isn't proxyable — frozen/primitive/exotic),
   conditional subtrees (`when` — swaps branch + disposes old scope), components
@@ -143,6 +147,11 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   in; `modal` stops the walk; `inside` adds e.g. the trigger) so nested floating
   UI works. `anchored` does side/align/flip/shift and writes `data-side`/
   `data-align` + `--qrp-*` CSS vars; `pointAt(x, y)` is a virtual reference.
+  It measures the LAYOUT box (offsetWidth/Height when they differ from the rect
+  by ≥1px) so a zoom-in entry transform doesn't skew placement;
+  `fallbackAxisSide: "start"|"end"` tries the perpendicular sides when neither
+  main-axis side fits. `trapFocus(node, { initialFocus, returnFocus })` —
+  `returnFocus: false` for a dialog opened without a trigger.
   `disclosure(initial, { onChange })` takes a bool, `[state, key]`, or a thunk;
   `connect(trigger, panel, { hide, disabled })` sets data-state/aria-controls.
 - `collection/index.js` — reactive sort/filter/paginate combiner over a
@@ -236,7 +245,7 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   asked; ~doubles the tarball, zero runtime cost). The npm package ships `dist/` (minified) + the hand-written
   `.d.ts` — **not** the raw source `.js` — plus `docs/*.md` + `CHANGELOG.md` (so
   the reference travels with the package: a coding agent reads the API straight
-  out of `node_modules`). Core is **~6.1 KB min+gzip**, whole library ~34.4 KB.
+  out of `node_modules`). Core is **~6.2 KB min+gzip**, whole library ~34.9 KB.
   `dist/` is gitignored (rebuilt on pack/publish). The consumer still runs zero
   build. (No code-splitting: the opaque `chunk-*.js` files it produced made
   self-hosting on a plain static server confusing — the user rejected chunking.)

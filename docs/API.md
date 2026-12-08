@@ -293,7 +293,10 @@ prop is one of five kinds, and children follow their own rule:
   attributes), so `checked: () => todo.done` works as expected. A prop whose
   value is `false`, `null` or `undefined` **removes** the attribute (so
   `disabled: () => x` toggles it, `class: () => on && "active"` drops the
-  class), and `true` sets it empty. `value: null` empties an input.
+  class), and `true` sets it empty. `value: null` empties an input. The
+  exception is an **`aria-*`** attribute: ARIA values are enumerated, so a
+  boolean is written out as `"true"`/`"false"` (`"aria-invalid": () => bad`),
+  as React does; `null`/`undefined` still remove it.
 - **SVG is namespace-aware**: `el("svg", …)`, `el("path", …)`, etc. are created
   in the SVG namespace and their attributes (`d`, `viewBox`, `fill`, `class`)
   go through `setAttribute`. (`a`/`title`/`script`/`style` stay HTML — build an
@@ -357,9 +360,13 @@ re-run the list — once per call, against the final array.
 before `el()` is called, so there is no function for qrp to re-run.
 
 `render` ideally returns one element per row (the fast path). It may also
-return several nodes, an array, or a `when()`/renderable — that row's nodes
-(including whatever a nested `when()` swaps in later) move and are removed as
-a group, and `itemFor()` still resolves them.
+return several nodes, an array, a `DocumentFragment`, or a `when()`/renderable
+— that row's nodes (including whatever a nested `when()` swaps in later) move
+and are removed as a group, and `itemFor()` still resolves them.
+
+A reorder moves as few rows as possible, with `moveBefore` where the browser
+has it; elsewhere an element that lost focus because its row moved is
+re-focused, so reordering under a focused control doesn't drop focus.
 
 `keyFn` must return a **unique** key per item. Duplicate keys drop the row (two
 items can't share one element) and `console.error` by default — tune with
@@ -1079,7 +1086,8 @@ interface TableBaseOptions<T> {
 	/** Custom sort indicator for sortable headers (replaces ▲/▼). `dir` is 1
 	 *  (ascending), -1 (descending) or 0 (not the sort column). */
 	sortIndicator?: (dir: 1 | -1 | 0) => Renderable;
-	/** Reactive attribute hooks (null/false removes): a selected row's
+	/** Reactive attribute hooks (null/false removes, true sets it empty; an
+	 *  `aria-*` boolean is written as "true"/"false"): a selected row's
 	 *  `data-state`/`aria-selected`, a cell's `data-label`, a header's `scope`. */
 	attrs?: {
 		tr?: (item: T) => Record<string, string | number | boolean | null | undefined>;
@@ -2470,11 +2478,17 @@ self-dismisses it. Rely on this — no `stopPropagation` needed at the opener.
 ### `trapFocus`
 
 ```ts
-trapFocus(node: Element): () => void
+trapFocus(node: Element, options?: TrapFocusOptions): () => void
 ```
 
 Trap Tab focus within node, focus its first focusable, restore on dispose.
 Returns an idempotent dispose(); also auto-registers teardown with the scope.
+
+```js
+trapFocus(dialog);                                   // focus first, restore opener
+trapFocus(dialog, { returnFocus: false });           // opened programmatically
+trapFocus(menu, { initialFocus: () => menu.querySelector("[aria-checked=true]") });
+```
 
 ### `anchored`
 
@@ -2484,6 +2498,11 @@ anchored(trigger: Element | AnchorReference, floating: HTMLElement, options?: An
 
 Position `floating` next to `trigger`; returns an idempotent dispose() (with
 .update()). Also auto-registers teardown with the current scope.
+
+The floating element is measured by its layout box (`offsetWidth`/
+`offsetHeight` when they differ from the bounding rect by a pixel or more),
+so an entry animation's scale transform (zoom-in-95) doesn't skew the
+placement while it runs.
 
 Writes `data-side` / `data-align` (the side actually used after flipping) and
 the CSS variables `--qrp-transform-origin`, `--qrp-anchor-width`,
@@ -2572,6 +2591,23 @@ interface DismissableOptions {
 ```
 
 ```ts
+interface TrapFocusOptions {
+	/**
+	 * What to focus on open: an element, a function returning one (null falls
+	 * back to the default), or false to leave focus where it is. Default: the
+	 * first tabbable element, else the node.
+	 */
+	initialFocus?: HTMLElement | (() => HTMLElement | null | undefined) | false;
+	/**
+	 * What to focus on dispose: true (default) for the element focused before the
+	 * trap, false or null for nothing (a dialog opened without a trigger), an
+	 * element, or a function called at dispose time that returns one.
+	 */
+	returnFocus?: boolean | HTMLElement | (() => HTMLElement | null | undefined) | null;
+}
+```
+
+```ts
 interface AnchorReference { getBoundingClientRect(): DOMRect | { top: number; bottom: number; left: number; right: number; width: number; height: number }; }
 ```
 
@@ -2603,6 +2639,14 @@ interface AnchoredOptions {
 	collisionPadding?: number;
 	/** Flip to the opposite side and shift along the cross axis to stay on screen (default true). */
 	avoidCollisions?: boolean;
+	/**
+	 * When neither the preferred side nor its opposite fits, try the
+	 * perpendicular sides (Floating UI's `fallbackAxisSideDirection`): "end" tries
+	 * right then left for a top/bottom popup (left then right in RTL) and bottom
+	 * then top for a left/right one; "start" the reverse. If nothing fits, the
+	 * side that overflows least wins. Default "none" (stay on the main axis).
+	 */
+	fallbackAxisSide?: "none" | "start" | "end";
 	/** Size the floating element to the trigger's width (dropdown-spans-input). */
 	matchWidth?: boolean;
 }
