@@ -135,7 +135,9 @@
 	],
 	"scripts": {
 		"test": "NODE_OPTIONS=--max-old-space-size=2048 node --test --test-timeout=60000 'test/*.test.js'",
-		"build": "node bin/build.js",
+		"build": "node bin/build.js && node bin/stats.js --no-build",
+		"stats": "node bin/stats.js",
+		"stats:check": "node bin/stats.js --check",
 		"lint": "eslint qrp forms browser events toasts proto http socket store host utils behaviors collection table html context datagrid format resource export spark scale timeseries bin test",
 		"prepack": "node bin/build.js",
 		"prepare": "husky",

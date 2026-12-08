@@ -37,6 +37,11 @@ jobs:
       - name: Test
         run: npm test
 
+      # README / site / docs numbers (sizes, test count) must match a fresh
+      # measurement — bin/stats.js; fix with `npm run stats`.
+      - name: Published numbers in sync
+        run: npm run stats:check
+
       # bin/build.js also guards that every package.json export resolves —
       # otherwise that only runs at prepack, i.e. on publish.
       - name: Build
