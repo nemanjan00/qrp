@@ -6,14 +6,14 @@
 //   Markdown / HTML   <!-- stats:core-size -->~6.2 KB<!-- /stats -->
 //   JavaScript        /*stats:core-size*/"~6.2 KB"/*/stats*/
 //
-// A JS region holds a string LITERAL (the value is JSON-encoded), so it can sit
-// in any expression — `"core " + /*stats:core-size*/"~6.2 KB"/*/stats*/` or
+// A JS region holds a LITERAL (the value is JSON-encoded: a string or a number),
+// so it can sit in any expression — `"core " + /*stats:core-size*/"~6.2 KB"/*/stats*/` or
 // `${/*stats:core-size*/"~6.2 KB"/*/stats*/}` inside a template literal.
 
 const SYNTAXES = [
 	{
 		pattern: /(<!-- stats:([\w-]+) -->)([\s\S]*?)(<!-- \/stats -->)/g,
-		encode: (value) => value
+		encode: (value) => String(value)
 	},
 	{
 		pattern: /(\/\*stats:([\w-]+)\*\/)([\s\S]*?)(\/\*\/stats\*\/)/g,
@@ -25,7 +25,7 @@ const SYNTAXES = [
  * Rewrite every marked region in `text` from `values`.
  *
  * @param {string} text
- * @param {Record<string, string>} values  region key → rendered text
+ * @param {Record<string, string|number>} values  region key → rendered value
  * @returns {{ text: string, regions: number, unknown: string[] }}
  *   the rewritten text, how many regions it holds, and keys with no value
  */

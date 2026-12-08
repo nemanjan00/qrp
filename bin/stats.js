@@ -49,6 +49,7 @@ const CHECK = args.includes("--check");
 const NO_BUILD = args.includes("--no-build");
 
 const abs = (rel) => path.join(ROOT, rel);
+const kbText = (kb, digits = 1) => `~${kb.toFixed(digits)} KB`;
 const read = (rel) => fs.readFileSync(abs(rel));
 const gzipSize = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
 
@@ -126,18 +127,18 @@ const badge = (alt, label, message, color, href) => {
 
 // region key → rendered text
 const regionValues = (stats) => {
-	const core = `~${stats.coreKB} KB`;
-	const library = `~${stats.libraryKB} KB`;
+	const core = kbText(stats.coreKB);
+	const library = kbText(stats.libraryKB);
 	const tagline = `core ${core} min+gzip (${library} whole library)`;
 
 	return {
 		"core-size": core,
 		"library-size": library,
-		"core-source-size": `~${stats.coreSourceKB} KB`,
+		"core-source-size": kbText(stats.coreSourceKB, 0),
 		"tests": String(stats.tests),
-		"esp32-app": `~${stats.esp32.appKB} KB`,
-		"esp32-page": `~${stats.esp32.pageKB} KB`,
-		"esp32-gzip": `~${stats.esp32.gzipKB} KB`,
+		"esp32-app": kbText(stats.esp32.appKB),
+		"esp32-page": kbText(stats.esp32.pageKB),
+		"esp32-gzip": kbText(stats.esp32.gzipKB),
 		"esp32-vs-react-dom": `~${Math.round(REACT_DOM_KB / stats.esp32.gzipKB)}×`,
 		"badge-core": badge("core size", "core", `${core} min+gzip`, "ffb23e", "#-performance"),
 		"badge-tests": badge("tests", "tests", `${stats.tests} passing`, "34d399", "#-tests--tooling"),
