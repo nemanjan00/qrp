@@ -112,6 +112,8 @@ seen(document.body, { threshold: 0.1 });
 const dispose = portal(node instanceof Node ? node : document.body);
 dispose();
 const untrap = trapFocus(document.body);
+trapFocus(document.body, { initialFocus: false, returnFocus: false });
+trapFocus(document.body, { initialFocus: () => null, returnFocus: () => document.body });
 untrap();
 const d = disclosure(false);
 d.connect(document.body, document.body as HTMLElement);

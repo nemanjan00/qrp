@@ -172,6 +172,66 @@ test("trapFocus focuses the first focusable and restores on dispose", () => {
 	assert.equal(document.activeElement, before); // focus restored
 });
 
+test("trapFocus: returnFocus false leaves focus alone; an element or function redirects it", () => {
+	const opener = el("button", {}, "open");
+	const target = el("button", {}, "target");
+	const modal = el("div", {}, el("button", {}, "a"));
+
+	document.body.append(opener, target, modal);
+
+	opener.focus();
+	const none = trapFocus(modal, { returnFocus: false });
+
+	none();
+	assert.equal(document.activeElement, modal.querySelector("button"), "focus stays where it was");
+
+	opener.focus();
+	const toElement = trapFocus(modal, { returnFocus: target });
+
+	toElement();
+	assert.equal(document.activeElement, target);
+
+	opener.focus();
+	const toFunction = trapFocus(modal, { returnFocus: () => target });
+
+	toFunction();
+	assert.equal(document.activeElement, target);
+
+	opener.focus();
+	const toDefault = trapFocus(modal, { returnFocus: true });
+
+	toDefault();
+	assert.equal(document.activeElement, opener);
+	opener.remove();
+	target.remove();
+	modal.remove();
+});
+
+test("trapFocus: initialFocus picks the first focus, or false keeps it", () => {
+	const opener = el("button", {}, "open");
+	const modal = el("div", {}, el("button", {}, "a"), el("button", { id: "second" }, "b"));
+
+	document.body.append(opener, modal);
+
+	const picked = trapFocus(modal, { initialFocus: () => modal.querySelector("#second") });
+
+	assert.equal(document.activeElement.id, "second");
+	picked();
+
+	const fallback = trapFocus(modal, { initialFocus: () => null });
+
+	assert.equal(document.activeElement, modal.querySelector("button"), "null falls back to the first tabbable");
+	fallback();
+
+	opener.focus();
+	const kept = trapFocus(modal, { initialFocus: false });
+
+	assert.equal(document.activeElement, opener);
+	kept();
+	opener.remove();
+	modal.remove();
+});
+
 test("trapFocus wraps Tab from last to first", () => {
 	const modal = el("div", {}, el("button", {}, "a"), el("button", {}, "b"));
 	document.body.appendChild(modal);

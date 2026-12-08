@@ -32,6 +32,9 @@ const isTabbable = (element) => {
 	return typeof element.checkVisibility === "function" ? element.checkVisibility() : true;
 };
 
+// A focus target given as an element or as a function that returns one.
+const resolve = (target) => (typeof target === "function" ? target() : target);
+
 /**
  * Trap Tab/Shift+Tab within `node`, focus its first focusable (or the node),
  * and restore focus to the previously-focused element on dispose. The teardown
@@ -40,9 +43,18 @@ const isTabbable = (element) => {
  * undo is idempotent (safe to also call manually).
  *
  * @param {Element} node container to trap focus within
+ * @param {object} [options]
+ * @param {(Element|Function|false)} [options.initialFocus] what to focus on
+ *   open: an element, a function returning one (null falls back to the
+ *   default), or false to leave focus where it is. Default: the first tabbable
+ *   element, else the node.
+ * @param {(boolean|Element|Function|null)} [options.returnFocus] what to focus
+ *   on dispose: true (default) for the element focused before the trap, false or
+ *   null for nothing (a dialog opened without a trigger), an element, or a
+ *   function called at dispose time that returns one.
  * @returns {Function} dispose
  */
-export const trapFocus = (node) => {
+export const trapFocus = (node, options = {}) => {
 	const previouslyFocused = document.activeElement;
 
 	const focusables = () => [...node.querySelectorAll(FOCUSABLE)].filter(isTabbable);
@@ -74,9 +86,9 @@ export const trapFocus = (node) => {
 
 	node.addEventListener("keydown", onKey);
 
-	const initial = focusables()[0] || node;
+	const initial = options.initialFocus === false ? null : resolve(options.initialFocus) || focusables()[0] || node;
 
-	if(initial.focus) {
+	if(initial && initial.focus) {
 		initial.focus();
 	}
 
@@ -89,8 +101,10 @@ export const trapFocus = (node) => {
 		done = true;
 		node.removeEventListener("keydown", onKey);
 
-		if(previouslyFocused && previouslyFocused.focus) {
-			previouslyFocused.focus();
+		const back = options.returnFocus === undefined || options.returnFocus === true ? previouslyFocused : resolve(options.returnFocus);
+
+		if(back && back.focus) {
+			back.focus();
 		}
 	};
 

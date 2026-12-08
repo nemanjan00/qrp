@@ -28,6 +28,10 @@ Fixes and options found by the qrp-shadcdn ReUI port.
   (Floating UI's `fallbackAxisSideDirection`, which Base UI uses); if nothing
   fits, the side that overflows least wins. Default `"none"` keeps the old
   behavior.
+- **New `trapFocus(node, { initialFocus, returnFocus })` options.**
+  `returnFocus: false` leaves focus alone on dispose (a dialog opened without a
+  trigger), or pass an element or a function returning one; `initialFocus`
+  picks the first focus (`false` keeps focus where it is).
 - **Docs: qrp-shadcdn.** The README and the site now link to
   [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
   built on qrp, and its live demo.

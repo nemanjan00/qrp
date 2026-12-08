@@ -50,7 +50,7 @@ import and the trap it already handles. Signatures are in [API.md](./API.md).
 | a `ResizeObserver` feeding layout math | `size(element)` from `qrp/browser` | reactive `{ width, height }`, disconnects with the scope |
 | a feed that should "stay at the bottom" | `stickToBottom(scroller)` from `qrp/behaviors/stick-to-bottom` | follows only while the user is at the bottom, a reactive `pinned` for a "jump to latest" button, disconnects with the scope |
 | a popover placed with `getBoundingClientRect` math | `anchored` + `dismissable` (+ `portal`) | flip/shift (and `fallbackAxisSide` to the side), measuring through entry animations, one Escape/outside-click layer stack, nested popups |
-| a modal with a focus trap | `portal` + `trapFocus` + `dismissable` | focus return, inert background, layer order |
+| a modal with a focus trap | `portal` + `trapFocus` + `dismissable` | focus return (or none, `returnFocus: false`, when opened without a trigger), inert background, layer order |
 | "re-run this when `config.x` changes, but don't track what the reload reads" | `onChange(() => cfg.x, reload)` from the core | tracks only the source and runs the callback untracked; `equals` for compound keys |
 
 ## App shell

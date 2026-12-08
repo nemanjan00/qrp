@@ -290,6 +290,12 @@ by default: a popup taller than the room above *and* below stays put and
 overflows — pass `fallbackAxisSide: "end"` (or `"start"`) to let it move beside
 the trigger instead.
 
+**`trapFocus()` returns focus to whatever was focused before it.** That's the
+opener for a dialog opened from a button, but for one opened programmatically
+(a timer, a route) it's an unrelated element. Pass `returnFocus: false` (or the
+element to focus, or a function returning it), and `initialFocus` to choose the
+first focus or keep it where it is.
+
 **Dismissables stack.** Every live `dismissable` is a layer; Escape closes only
 the most recently opened one, and an outside click closes layers from the top
 until it reaches the one it landed in. That's what makes a popover inside a
