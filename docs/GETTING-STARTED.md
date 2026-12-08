@@ -64,6 +64,30 @@ blanks the page, so vendor it for anything real):
 </script>
 ```
 
+**D. Let an AI agent do it** — paste this into Claude Code, Cursor, or any
+coding agent, then describe the app you want:
+
+```text
+Build a web app with qrp, a tiny reactive framework with no JSX and no
+virtual DOM. Install it with `npm i @nemanjan00/qrp` (or use the CDN
+import `https://esm.sh/@nemanjan00/qrp` for a no-build demo).
+
+Before writing code, read the docs on GitHub (repo: nemanjan00/qrp):
+- docs/GETTING-STARTED.md — the core ideas (state, effect, el, when, list)
+- docs/API.md — every export, exact signatures
+- docs/RECIPES.md — copy-paste patterns
+- docs/SHARP-EDGES.md — the gotchas; read this twice
+- docs/STYLING.md — styling options
+
+The essentials: state() wraps a plain object in a reactive Proxy; mutate
+it and the DOM follows. Components are plain functions returning DOM
+nodes built with el(tag, props, ...children). Reactive text/attrs are
+thunks: () => `count ${counter.n}`. Use `when` for conditionals and
+keyed `list` for arrays. No JSX, no React idioms — write plain JS.
+
+My app: <describe your app here>
+```
+
 Every example below is a complete HTML file you can save and open. They use
 option C so there is nothing to install. Serve over HTTP once you reach routing
 (`python -m http.server`); until then `file://` is fine.
