@@ -32,6 +32,14 @@ Fixes and options found by the qrp-shadcdn ReUI port.
   `returnFocus: false` leaves focus alone on dispose (a dialog opened without a
   trigger), or pass an element or a function returning one; `initialFocus`
   picks the first focus (`false` keeps focus where it is).
+- ⚠️ **Boolean `aria-*` attributes are written as `"true"`/`"false"`.** `el()`,
+  `` html`` `` and `table({ attrs })` wrote `true` as an empty attribute (which
+  ARIA reads as false) and removed the attribute on `false` (a missing
+  `aria-pressed`/`aria-selected` means "not a toggle/not selectable"). They now
+  write `"true"`/`"false"`, as React does and as the `ariaX` properties already
+  did; `null`/`undefined` still remove the attribute. CSS that tests for the
+  bare presence of an `aria-*` attribute (`[aria-expanded]`) now also matches
+  `"false"` — use `[aria-expanded="true"]`.
 - **Docs: qrp-shadcdn.** The README and the site now link to
   [qrp-shadcdn](https://qrp-shadcdn.onrender.com/), the shadcn/ui component set
   built on qrp, and its live demo.

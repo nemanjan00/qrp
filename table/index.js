@@ -57,7 +57,8 @@ const join = (...parts) => parts.filter(Boolean).join(" ");
 /**
  * Keep `node`'s attributes in sync with `attrsFn()` — reactive (an effect owned
  * by the row/cell being built); attributes it stops returning are removed.
- * null/false removes, true sets an empty attribute.
+ * null/false removes, true sets an empty attribute; an aria-* boolean is
+ * written as "true"/"false" (ARIA attributes are enumerated, not boolean).
  */
 const bindAttrs = (node, attrsFn) => {
 	let previous = [];
@@ -71,7 +72,9 @@ const bindAttrs = (node, attrsFn) => {
 		keys.forEach((key) => {
 			const value = next[key];
 
-			if(value === null || value === undefined || value === false) {
+			if(typeof value === "boolean" && key.startsWith("aria-")) {
+				node.setAttribute(key, String(value));
+			} else if(value === null || value === undefined || value === false) {
 				node.removeAttribute(key);
 			} else {
 				node.setAttribute(key, value === true ? "" : String(value));

@@ -850,7 +850,12 @@ const setAttr = (node, key, value) => {
 		return;
 	}
 
-	if(isEmpty) {
+	// aria-* attributes are enumerated "true"/"false", not boolean attributes:
+	// aria-invalid="" reads as false and a missing aria-pressed means "not a
+	// toggle", so spell both out (as the ariaX properties above, and React, do).
+	if(typeof value === "boolean" && key.startsWith("aria-")) {
+		node.setAttribute(key, String(value));
+	} else if(isEmpty) {
 		node.removeAttribute(key);
 	} else {
 		node.setAttribute(key, value === true ? "" : value);

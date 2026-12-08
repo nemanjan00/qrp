@@ -545,12 +545,13 @@ test("table({ view: dataGrid }) — grid selection drives row attrs", () => {
 	const [first] = t.querySelectorAll("tbody tr");
 
 	assert.equal(first.hasAttribute("data-state"), false);
-	assert.equal(first.hasAttribute("aria-selected"), false, "false removes the attribute");
+	assert.equal(first.getAttribute("aria-selected"), "false", "an aria-* boolean is spelled out");
 	grid.toggle(rows[0]);
 	assert.equal(first.getAttribute("data-state"), "selected");
-	assert.equal(first.getAttribute("aria-selected"), "");
+	assert.equal(first.getAttribute("aria-selected"), "true");
 	grid.toggle(rows[0]);
 	assert.equal(first.hasAttribute("data-state"), false, "attributes follow the selection back off");
+	assert.equal(first.getAttribute("aria-selected"), "false");
 	assert.equal(t.querySelector("tbody td").getAttribute("data-label"), "N");
 	assert.equal(t.querySelector("th").getAttribute("scope"), "col");
 	assert.equal(t.querySelector("th").getAttribute("data-key"), "n");

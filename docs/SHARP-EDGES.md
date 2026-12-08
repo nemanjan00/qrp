@@ -184,6 +184,12 @@ because the fragment itself is empty once inserted. (Before 0.16 this threw
 yourself has the same problem — after it's inserted, its children live in the
 parent, not in the fragment.
 
+**Boolean `aria-*` attributes are spelled out.** Elsewhere `false` removes an
+attribute and `true` sets it empty, but ARIA attributes are enumerated strings:
+`aria-invalid=""` reads as false and a missing `aria-pressed` means "not a toggle
+button". So `el()`, `` html`` `` and `table({ attrs })` write a boolean `aria-*`
+value as `"true"`/`"false"` (as React does); pass `null` to remove it.
+
 **A keyed reorder keeps focus.** `list()` moves as few rows as it can, and a
 moved row is detached and re-inserted, which drops focus from anything inside
 it. qrp moves rows with `moveBefore` where the browser has it (focus, iframes and

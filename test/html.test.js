@@ -190,3 +190,12 @@ test("html``: a multi-root template works as a when() branch", () => {
 	assert.equal(view.querySelectorAll("b, i").length, 0);
 	assert.equal(view.querySelector("span").textContent, "off");
 });
+
+test("html``: a boolean aria-* hole is written as \"true\"/\"false\"", () => {
+	const s = state({ open: false });
+	const button = html`<button aria-expanded=${() => s.open}>x</button>`;
+
+	assert.equal(button.getAttribute("aria-expanded"), "false");
+	s.open = true;
+	assert.equal(button.getAttribute("aria-expanded"), "true");
+});

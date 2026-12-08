@@ -108,7 +108,9 @@ const setAttr = (node, key, value) => {
 		return;
 	}
 
-	if(value == null || value === false) {
+	if(typeof value === "boolean" && key.startsWith("aria-")) {
+		node.setAttribute(key, String(value));
+	} else if(value == null || value === false) {
 		node.removeAttribute(key);
 	} else {
 		node.setAttribute(key, value === true ? "" : value);

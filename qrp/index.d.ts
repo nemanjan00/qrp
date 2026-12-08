@@ -263,7 +263,10 @@ export function scoped<T>(fn: () => T): { value: T; dispose: () => void };
  *   attributes), so `checked: () => todo.done` works as expected. A prop whose
  *   value is `false`, `null` or `undefined` **removes** the attribute (so
  *   `disabled: () => x` toggles it, `class: () => on && "active"` drops the
- *   class), and `true` sets it empty. `value: null` empties an input.
+ *   class), and `true` sets it empty. `value: null` empties an input. The
+ *   exception is an **`aria-*`** attribute: ARIA values are enumerated, so a
+ *   boolean is written out as `"true"`/`"false"` (`"aria-invalid": () => bad`),
+ *   as React does; `null`/`undefined` still remove it.
  * - **SVG is namespace-aware**: `el("svg", …)`, `el("path", …)`, etc. are created
  *   in the SVG namespace and their attributes (`d`, `viewBox`, `fill`, `class`)
  *   go through `setAttribute`. (`a`/`title`/`script`/`style` stay HTML — build an

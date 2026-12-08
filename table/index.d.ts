@@ -102,7 +102,8 @@ export interface TableBaseOptions<T> {
 	/** Custom sort indicator for sortable headers (replaces ▲/▼). `dir` is 1
 	 *  (ascending), -1 (descending) or 0 (not the sort column). */
 	sortIndicator?: (dir: 1 | -1 | 0) => Renderable;
-	/** Reactive attribute hooks (null/false removes): a selected row's
+	/** Reactive attribute hooks (null/false removes, true sets it empty; an
+	 *  `aria-*` boolean is written as "true"/"false"): a selected row's
 	 *  `data-state`/`aria-selected`, a cell's `data-label`, a header's `scope`. */
 	attrs?: {
 		tr?: (item: T) => Record<string, string | number | boolean | null | undefined>;

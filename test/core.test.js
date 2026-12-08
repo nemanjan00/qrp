@@ -556,6 +556,21 @@ test("el(): clearing htmlFor removes the for attribute", () => {
 	assert.equal(label.hasAttribute("for"), false);
 });
 
+test("el(): boolean aria-* attributes are written as \"true\"/\"false\"", () => {
+	const s = state({ bad: true });
+	const input = el("input", { "aria-invalid": () => s.bad, "aria-required": false, "aria-describedby": null });
+
+	assert.equal(input.getAttribute("aria-invalid"), "true");
+	assert.equal(input.getAttribute("aria-required"), "false");
+	assert.equal(input.hasAttribute("aria-describedby"), false, "null still removes");
+
+	s.bad = false;
+	assert.equal(input.getAttribute("aria-invalid"), "false");
+
+	s.bad = null;
+	assert.equal(input.hasAttribute("aria-invalid"), false);
+});
+
 test("a reactive child that is a DocumentFragment counts as its nodes", () => {
 	const s = state({ on: true });
 	const frag = () => {
