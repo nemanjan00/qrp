@@ -10,6 +10,13 @@
 // (No code-splitting: the opaque shared chunks it produced made vendoring on a
 // plain static server confusing.) Types stay hand-written next to the source.
 //
+// Two builds of the same sources: dist/ with `__QRP_DEV__` defined false (every
+// `if(DEV)` block and the dev-only helpers are stripped — production carries no
+// dev code) and dist/dev/ with it true (dev-mode warnings, unminified so the
+// warnings' frames read). package.json's "development" export condition points
+// at dist/dev/; every module there imports ./qrp.js from dist/dev/, so a dev
+// app still has exactly one core.
+//
 // Run: npm run build   (also runs automatically on `npm pack` / `npm publish`)
 
 import esbuild from "esbuild";
@@ -48,6 +55,7 @@ GLOB_DIRS.forEach((dir) => {
 });
 
 const OUTDIR = "dist";
+const DEV_OUTDIR = "dist/dev";
 
 const kb = (bytes) => (bytes / 1024).toFixed(1) + " KB";
 const gzip = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
@@ -65,19 +73,20 @@ const verifyExportsResolve = () => {
 			fs.readdirSync(dir)
 				.filter((file) => file.endsWith(".js") && file !== "index.js")
 				.forEach((file) => {
-					const out = `${OUTDIR}/${dir}/${file}`;
-
-					if(!fs.existsSync(out)) { missing.push(`${sub} → ${out}`); }
+					[OUTDIR, DEV_OUTDIR]
+						.map((out) => `${out}/${dir}/${file}`)
+						.filter((out) => !fs.existsSync(out))
+						.forEach((out) => missing.push(`${sub} → ${out}`));
 				});
 
 			return;
 		}
 
-		const target = typeof val === "string" ? val : val.default;
+		const targets = typeof val === "string" ? [val] : [val.default, val.development];
 
-		if(target && target.startsWith("./dist/") && !fs.existsSync(target.slice(2))) {
-			missing.push(`${sub} → ${target}`);
-		}
+		targets
+			.filter((target) => target && target.startsWith("./dist/") && !fs.existsSync(target.slice(2)))
+			.forEach((target) => missing.push(`${sub} → ${target}`));
 	});
 
 	if(missing.length) {
@@ -122,21 +131,31 @@ const flatExternals = {
 
 fs.rmSync(OUTDIR, { recursive: true, force: true });
 
-esbuild.build({
+const COMMON = {
 	entryPoints: ENTRIES,
 	bundle: true,          // needed for onResolve to fire; all cross-imports are external
 	splitting: false,      // no shared chunks — each module is its own flat file
 	format: "esm",
-	outdir: OUTDIR,
-	minify: true,
 	target: "es2022",
 	legalComments: "none",
+	plugins: [flatExternals]
+};
+
+esbuild.build({
+	...COMMON,
+	outdir: OUTDIR,
+	minify: true,
+	define: { __QRP_DEV__: "false" },
 	// External .map per file, with sourcesContent: devtools (and anyone reading
 	// node_modules) get the original, commented source. Costs nothing at runtime —
 	// browsers only fetch a map when devtools are open.
-	sourcemap: true,
-	plugins: [flatExternals]
-}).then(() => {
+	sourcemap: true
+}).then(() => esbuild.build({
+	...COMMON,
+	outdir: DEV_OUTDIR,
+	minify: false,
+	define: { __QRP_DEV__: "true" }
+})).then(() => {
 	// GUARD: every public exports subpath must resolve to a file we just built,
 	// or npm ships a package whose imports 404 (exactly how 0.4.0's deep utils/*
 	// subpaths broke). Fail the build (→ prepack → publish) if not.
@@ -144,8 +163,8 @@ esbuild.build({
 
 	// report min+gzip per built file — the numbers we publish must be measured
 	const files = fs.readdirSync(OUTDIR, { recursive: true })
-		.filter((f) => f.endsWith(".js"))
-		.sort();   // .js.map excluded: maps aren't part of the shipped weight
+		.filter((f) => f.endsWith(".js") && !f.startsWith("dev/"))
+		.sort();   // .js.map excluded: maps aren't part of the shipped weight; dist/dev/ is dev-only
 	let total = 0;
 	files.forEach((f) => {
 		const buf = fs.readFileSync(`${OUTDIR}/${f}`);

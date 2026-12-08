@@ -17,6 +17,19 @@
  *                  it and is disposed when the component unmounts.
  */
 
+/* global __QRP_DEV__ */
+
+// The dev switch. The build replaces __QRP_DEV__: dist/ (what a plain
+// `import "@nemanjan00/qrp"` loads) gets `false`, and esbuild drops every
+// `if(DEV)` block together with the dev* helpers only those blocks call, so the
+// production core carries none of this. dist/dev/ gets `true`; the package's
+// "development" export condition (Vite's dev server, webpack in development
+// mode, `node --conditions=development`) resolves to it. Unbuilt source reads a
+// global instead: set `globalThis.__QRP_DEV__ = true` before the first import.
+// It must stay the module's first statement: esbuild only inlines (and so only
+// dead-code-eliminates on) a constant declared ahead of everything else.
+const DEV = typeof __QRP_DEV__ === "undefined" ? false : __QRP_DEV__;
+
 // ---------------------------------------------------------------------------
 // One core per page
 // ---------------------------------------------------------------------------
@@ -43,6 +56,278 @@ const registerCore = () => {
 };
 
 registerCore();
+
+// ---------------------------------------------------------------------------
+// Dev mode (the DEV switch is at the top of the file)
+// ---------------------------------------------------------------------------
+
+// Stale-snapshot detection (docs/SHARP-EDGES.md, "Reactivity"). A plain value
+// in an el() prop or child is read once: `el("p", {}, s.count)` shows the count
+// and never updates. JS evaluates the argument before el() runs, so el() can't
+// see where a value came from. Instead, while a component builds (inside a
+// scope, with no effect running), the state proxy records every primitive it
+// hands out, with the stack at the read. Each el() then claims a pending read
+// as a SNAPSHOT when either
+//  - the read happened in el()'s own argument list: the reader's frame is
+//    el()'s caller, at or after the el( call position, with the same frames
+//    below it. This catches derived values (`{ class: s.on ? "a" : "b" }`,
+//    `${s.n} items`) — not reads inside a helper the arguments call;
+//  - or its value IS one of el()'s static props/children and no other el()
+//    finished in between: `const { name } = user; return el("p", {}, name)`.
+// A snapshot only matters if the key changes, so nothing is logged at build
+// time: the warning fires when a snapshotted key is WRITTEN while the scope
+// that built it is still alive — the moment the page goes stale. Static data
+// that happens to sit in state (config, a list() over a constant array) never
+// warns. Not recorded at all: reads in effects and thunks (tracked), event
+// handlers (no scope is open), untracked() (the explicit one-time read). A read
+// followed by a write of the same key before any el() claims it (a `+= 1`
+// counter) is a write, not a snapshot. state() consumes pending reads (an
+// initial value). Each read site warns once.
+const DEV_PENDING_MAX = 64;
+const DEV_WATCH_MAX = 16;
+const DEV_STACK_DEPTH = 24;
+const DEV_CALLER_FRAMES = 4;
+
+const devReads = [];
+const devWarned = new Set();
+const devWatch = new WeakMap();   // raw target -> Map(key -> snapshots)
+const devRowItems = new WeakSet(); // raw items list() rows were built from
+const devQuietStack = [];
+const devStale = [];
+let devQuiet = 0;           // > 0 inside a user untracked()
+let devInternal = false;    // the next untracked() is qrp's own branch/row build
+let devNesting = false;     // the next state() is the proxy wrapping a nested object
+let devExits = 0;           // el() calls finished — the value-match window
+let devFlushQueued = false;
+let devStaleQueued = false;
+
+const devClear = () => {
+	devReads.length = 0;
+};
+
+// Capture the current stack, deep enough to reach a component's caller. The
+// frames are parsed later, and only if a check needs them.
+const devSite = (skip) => {
+	const limit = Error.stackTraceLimit;
+
+	Error.stackTraceLimit = DEV_STACK_DEPTH;
+
+	const error = new Error();
+
+	Error.stackTraceLimit = limit;
+
+	return { error, skip, frames: null };
+};
+
+// One stack line → { text, head, line, col }: V8's "at fn (url:1:2)", Firefox's
+// and Safari's "fn@url:1:2". `head` is the text before the position (function +
+// file). A frame without a position (native code) has line -1.
+const devFrame = (text) => {
+	const match = /:(\d+):(\d+)\)?$/.exec(text);
+
+	if(!match) {
+		return { text, head: text, line: -1, col: -1 };
+	}
+
+	return { text, head: text.slice(0, match.index), line: Number(match[1]), col: Number(match[2]) };
+};
+
+const devFrames = (site) => {
+	if(!site.frames) {
+		site.frames = String(site.error.stack || "").split("\n")
+			.map((line) => line.trim())
+			.filter((line) => line !== "" && line !== "Error")
+			.slice(site.skip)
+			.map(devFrame);
+	}
+
+	return site.frames;
+};
+
+// Was this read made directly in the expressions of the call's arguments?
+// Native frames in between are skipped (`...s.rows.map(…)` reads `length`
+// from inside Array.prototype.map).
+const devInsideCall = (readFrames, callFrames) => {
+	const caller = callFrames[0];
+	const index = readFrames.findIndex((frame) => frame.line >= 0);
+	const reader = readFrames[index];
+
+	if(!caller || caller.line < 0 || !reader || reader.head !== caller.head) {
+		return false;
+	}
+
+	const below = readFrames.slice(index + 1);
+	const callerBelow = callFrames.slice(1);
+	const count = Math.min(below.length, callerBelow.length, DEV_CALLER_FRAMES);
+	const sameCallers = below.slice(0, count).every((frame, i) => frame.text === callerBelow[i].text);
+
+	return sameCallers && (reader.line > caller.line || (reader.line === caller.line && reader.col >= caller.col));
+};
+
+const devIsText = (value) => typeof value === "string" || typeof value === "number";
+
+const devStatics = (props, children, childWhere) => [
+	...Object.entries(props || {})
+		.filter(([key, value]) => key !== "bind" && devIsText(value))
+		.map(([key, value]) => ({ where: `its "${key}" prop`, value })),
+	...children.flat(Infinity)
+		.filter(devIsText)
+		.map((value) => ({ where: childWhere, value }))
+];
+
+const devShow = (value) => {
+	const text = typeof value === "string" ? JSON.stringify(value) : String(value);
+
+	return text.length > 40 ? text.slice(0, 37) + "…" : text;
+};
+
+const devKeyName = (key) => (/^\d+$/.test(String(key)) ? `[${key}]` : `.${String(key)}`);
+
+const devWarnStale = (snapshot, next) => {
+	const read = snapshot.read;
+	const frame = devFrames(read.site).find((entry) => entry.line >= 0);
+	const at = frame ? frame.text.replace(/^at /, "") : "";
+	const name = devKeyName(read.key);
+	const id = `${at}|${name}`;
+
+	if(devWarned.has(id)) {
+		return;
+	}
+
+	devWarned.add(id);
+
+	const row = devRowItems.has(read.target)
+		? " It's a field of a list() row's item: a row is kept and its item updated in place, so read item fields in thunks (() => item.title) too."
+		: "";
+
+	console.warn(
+		`qrp: ${name} changed (${devShow(read.value)} → ${devShow(next)}), but ${snapshot.label} ` +
+		`still shows a one-time read of it${snapshot.where ? ` (${snapshot.where})` : ""}` +
+		`${at ? ` — read at ${at}` : ""}. A plain value is a snapshot; wrap the ` +
+		`expression in a thunk (() => …) so it updates, or use untracked(() => …) to ` +
+		`mark a one-time read.${row} See docs/SHARP-EDGES.md, "Reactivity".`
+	);
+};
+
+const devQueue = (fn) => queueMicrotask(fn);
+
+const devOnce = (id, message) => {
+	if(!devWarned.has(id)) {
+		devWarned.add(id);
+		console.warn(message);
+	}
+};
+
+// Called by the state proxy's get trap for every read.
+const devRecord = (target, key, value) => {
+	if(activeEffect || !currentScope || devQuiet > 0 || typeof key === "symbol") {
+		return;
+	}
+
+	if(value !== null && (typeof value === "object" || typeof value === "function")) {
+		return;   // navigating to a nested object / method, not a value
+	}
+
+	if(devReads.length >= DEV_PENDING_MAX) {
+		devReads.shift();
+	}
+
+	// frames: devSite, devRecord, the proxy's get trap, then the reader
+	devReads.push({ target, key, value, scope: currentScope, site: devSite(3), exits: devExits });
+
+	if(!devFlushQueued) {
+		devFlushQueued = true;
+
+		// Builds are synchronous: by the next microtask nothing is mid-build.
+		devQueue(() => {
+			devFlushQueued = false;
+			devClear();
+		});
+	}
+};
+
+const devRemember = (read, label, where) => {
+	const byKey = devWatch.get(read.target) || new Map();
+	const live = (byKey.get(read.key) || []).filter((snapshot) => !snapshot.read.scope.devDead);
+
+	devWatch.set(read.target, byKey);
+	byKey.set(read.key, live.concat([{ read, label, where }]).slice(-DEV_WATCH_MAX));
+};
+
+// Called on entry to el() (and html``) with the props/children it got.
+const devCheckBuild = (label, props, children, childWhere = "a child") => {
+	if(devReads.length === 0) {
+		return;
+	}
+
+	// frames: devSite, devCheckBuild, el()/html, then el()'s caller
+	const call = devSite(3);
+	const statics = devStatics(props, children, childWhere);
+
+	[...devReads].forEach((read) => {
+		const match = read.exits === devExits && devIsText(read.value) && read.value !== ""
+			? statics.find((entry) => String(entry.value) === String(read.value))
+			: undefined;
+
+		if(match || devInsideCall(devFrames(read.site), devFrames(call))) {
+			devReads.splice(devReads.indexOf(read), 1);
+			devRemember(read, label, match && `passed as ${match.where}`);
+		}
+	});
+};
+
+// Called by the state proxy's set/delete traps after a write.
+const devWrite = (target, key, next) => {
+	// A read of the key being written, not yet claimed by an el(): a
+	// read-modify-write (`tick.version += 1`), not a snapshot.
+	const kept = devReads.filter((read) => read.target !== target || read.key !== key);
+
+	devReads.splice(0, devReads.length, ...kept);
+
+	const byKey = devWatch.get(target);
+	const snapshots = byKey && byKey.get(key);
+
+	if(!snapshots) {
+		return;
+	}
+
+	byKey.delete(key);
+
+	// Checked after the write's effects (and any batch) have run, so a when()
+	// branch or list() row that this write rebuilds has been disposed by then.
+	snapshots.forEach((snapshot) => devStale.push({ snapshot, next }));
+
+	if(!devStaleQueued) {
+		devStaleQueued = true;
+
+		devQueue(() => {
+			devStaleQueued = false;
+			devStale.splice(0)
+				.filter(({ snapshot }) => !snapshot.read.scope.devDead)
+				.forEach(({ snapshot, next: value }) => devWarnStale(snapshot, value));
+		});
+	}
+};
+
+// A when() condition that returns a fresh but equal object rebuilds its branch
+// on every change of anything it reads.
+const devPlain = (value) => Array.isArray(value) || isPlainObject(value);
+
+const devSameShape = (a, b) => {
+	// A proxy keeps its identity, so two different ones are different objects.
+	if(!devPlain(a) || !devPlain(b) || Array.isArray(a) !== Array.isArray(b) || raw(a) !== a || raw(b) !== b) {
+		return false;
+	}
+
+	const keys = Object.keys(a);
+
+	return keys.length === Object.keys(b).length && keys.every((key) => Object.is(a[key], b[key]));
+};
+
+if(DEV) {
+	// html`` (a separate module) checks its holes through the same detector.
+	globalThis[Symbol.for("qrp.dev")] = { checkBuild: devCheckBuild };
+}
 
 // ---------------------------------------------------------------------------
 // Reactivity
@@ -248,6 +533,17 @@ const isReactable = (value) => {
  * same object twice returns the same proxy.
  */
 export const state = (obj) => {
+	// Dev: a read passed to state() is an initial value, not a snapshot in the
+	// DOM, so it's consumed. The proxy's own lazy wrapping of a nested object
+	// (devNesting) is just navigation and leaves pending reads alone.
+	if(DEV) {
+		if(devNesting) {
+			devNesting = false;
+		} else {
+			devClear();
+		}
+	}
+
 	// Only objects/arrays can be proxied. Return primitives (and null) as-is so
 	// callers like list() over primitive items don't hit "Cannot create proxy
 	// with a non-object" — a primitive is immutable, so there's no reactivity
@@ -290,7 +586,15 @@ export const state = (obj) => {
 
 			const value = Reflect.get(target, key, receiver);
 
+			if(DEV) {
+				devRecord(target, key, value);
+			}
+
 			if(isReactable(value)) {
+				if(DEV) {
+					devNesting = true;
+				}
+
 				return state(value);
 			}
 
@@ -310,6 +614,10 @@ export const state = (obj) => {
 
 			// Object.is so writing NaN over NaN does not spuriously re-trigger.
 			if(!Object.is(old, next)) {
+				if(DEV) {
+					devWrite(target, key, next);
+				}
+
 				trigger(target, key);
 
 				if(wasArray && !isNew && key !== "length") {
@@ -328,6 +636,10 @@ export const state = (obj) => {
 			// so length-only readers (items.length badges) would go stale. Fire
 			// length explicitly when it actually changed.
 			if(wasArray && key !== "length" && target.length !== oldLength) {
+				if(DEV) {
+					devWrite(target, "length", target.length);
+				}
+
 				trigger(target, "length");
 			}
 
@@ -339,6 +651,10 @@ export const state = (obj) => {
 			const result = Reflect.deleteProperty(target, key);
 
 			if(had) {
+				if(DEV) {
+					devWrite(target, key, undefined);
+				}
+
 				trigger(target, key);
 				trigger(target, ITERATE);
 			}
@@ -548,11 +864,24 @@ export const untracked = (fn) => {
 
 	activeEffect = null;
 
+	// Dev: untracked() is also the "this one-time read is meant" marker — reads
+	// inside it are never reported. qrp's own when()/list() builds go through
+	// here too; they set devInternal so the user's render code is still checked.
+	if(DEV) {
+		devQuietStack.push(devQuiet);
+		devQuiet = devInternal ? 0 : devQuiet + 1;
+		devInternal = false;
+	}
+
 	try {
 		return fn();
 	} finally {
 		effectStack.push(...hidden);
 		activeEffect = prevActive;
+
+		if(DEV) {
+			devQuiet = devQuietStack.pop();
+		}
 	}
 };
 
@@ -647,6 +976,10 @@ export const scope = (fn) => {
 		disposers: [],
 		depth: effectStack.length,
 		dispose: () => {
+			if(DEV) {
+				self.devDead = true;
+			}
+
 			self.effects.forEach(runner => disposeEffect(runner));
 			self.effects.length = 0;
 			self.disposers.forEach(fn => fn());
@@ -662,10 +995,18 @@ export const scope = (fn) => {
 
 	currentScope = self;
 
+	if(DEV) {
+		devClear();
+	}
+
 	try {
 		fn();
 	} finally {
 		currentScope = previous;
+
+		if(DEV) {
+			devClear();
+		}
 	}
 
 	return self;
@@ -1029,6 +1370,11 @@ const setupWhen = (parent, marker) => {
 			return;
 		}
 
+		if(DEV && !first && !marker.devWarned && devSameShape(key, lastKey)) {
+			marker.devWarned = true;
+			console.warn("qrp: a when() condition returned a new object equal to the previous one, so its branch was rebuilt for nothing (the branch's DOM, focus and state are thrown away on every change). Return a primitive key (() => user?.id) or the same object. See docs/SHARP-EDGES.md, \"when() is value-keyed\".");
+		}
+
 		first = false;
 		lastKey = key;
 
@@ -1052,11 +1398,16 @@ const setupWhen = (parent, marker) => {
 		// effect only depends on cond() — not on whatever the branch reads.
 		let built;
 
+		if(DEV) {
+			devInternal = true;
+		}
+
 		untracked(() => {
 			branchScope = scope(() => {
 				built = toNodes(render(value));
 			});
 		});
+
 
 		built.forEach((node) => anchor.parentNode.insertBefore(node, anchor));
 		nodes = built;
@@ -1312,11 +1663,20 @@ const setupList = (parent, marker) => {
 		let rowScope;
 		const reactiveItem = state(item);
 
+		if(DEV) {
+			devInternal = true;
+
+			if(reactiveItem && typeof reactiveItem === "object") {
+				devRowItems.add(raw(reactiveItem));
+			}
+		}
+
 		untracked(() => {
 			rowScope = scope(() => {
 				nodes = toNodes(marker.render(reactiveItem, index));
 			});
 		});
+
 
 		// Fast path: a single non-comment node is the whole row. (A lone comment
 		// is a renderable's anchor with an empty branch — it may grow later.)
@@ -1552,6 +1912,10 @@ export const list = (source, keyFn, render, options = {}) => {
  *   - anything else    → set once (property if it exists, else attribute)
  */
 export const el = (tag, props = {}, ...children) => {
+	if(DEV) {
+		devCheckBuild(`<${tag}>`, props, children);
+	}
+
 	const node = createEl(tag);
 
 	// Children FIRST: a <select bind> needs its <option>s present before the
@@ -1569,6 +1933,12 @@ export const el = (tag, props = {}, ...children) => {
 			return;
 		}
 
+		// Dev: `onclick: save()` calls save now and passes its result; an
+		// inline-handler string does nothing. Either way no listener exists.
+		if(DEV && /^on[a-z]/i.test(key) && value != null && typeof value !== "function") {
+			devOnce(`on|${tag}|${key}`, `qrp: <${tag}> got ${key}: ${devShow(value)}, which isn't a function, so no listener was added. Pass the handler itself (${key}: () => save()), not its result or a string.`);
+		}
+
 		if(typeof value === "function") {
 			effect(() => setAttr(node, key, value()));
 			return;
@@ -1579,6 +1949,10 @@ export const el = (tag, props = {}, ...children) => {
 
 	if(props.bind) {
 		bind(node, props.bind[0], props.bind[1]);
+	}
+
+	if(DEV) {
+		devExits += 1;
 	}
 
 	return node;
@@ -1647,6 +2021,12 @@ export const reactive = (node) => {
  * Works for input (incl. checkbox/number), textarea and select.
  */
 export const bind = (node, stateObj, key) => {
+	// Dev: bind to a plain object syncs the DOM into it, but nothing comes back —
+	// only state() objects notify.
+	if(DEV && (!stateObj || typeof stateObj !== "object" || raw(stateObj) === stateObj)) {
+		devOnce(`bind|${String(key)}`, `qrp: bind: [obj, ${JSON.stringify(String(key))}] got an object that isn't reactive state, so the control won't follow changes to it. Bind to a state() object: bind: [state({ ${String(key)}: … }), ${JSON.stringify(String(key))}].`);
+	}
+
 	const isCheckbox = node.type === "checkbox";
 	const isNumber = node.type === "number" || node.type === "range";
 	const eventName = (node.tagName === "SELECT" || isCheckbox) ? "change" : "input";

@@ -11,7 +11,7 @@ A data-first, declarative frontend framework for the browser — reactivity is a
 [![dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)
 [![build step](https://img.shields.io/badge/build_step-optional-34d399?style=flat-square&labelColor=0a0d12)](#-what-is-qrp)
 <!-- stats:badge-core -->[![core size](https://img.shields.io/badge/core-~6.2_KB_min%2Bgzip-ffb23e?style=flat-square&labelColor=0a0d12)](#-performance)<!-- /stats -->
-<!-- stats:badge-tests -->[![tests](https://img.shields.io/badge/tests-546_passing-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)<!-- /stats -->
+<!-- stats:badge-tests -->[![tests](https://img.shields.io/badge/tests-566_passing-34d399?style=flat-square&labelColor=0a0d12)](#-tests--tooling)<!-- /stats -->
 [![types](https://img.shields.io/badge/TypeScript-.d.ts_included-ffb23e?style=flat-square&labelColor=0a0d12)](#-typescript)
 [![license](https://img.shields.io/npm/l/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=34d399)](LICENSE)
 
@@ -31,7 +31,7 @@ every module, is **<!-- stats:library-size -->~34.9 KB<!-- /stats --> min+gzip**
 
 > The npm package ships a minified build (esbuild) — a flat per-module mirror in
 > `dist/`, so a browser pulls the small file — still no build step on *your* end. The readable source,
-> JSDoc and all, is <!-- stats:core-source-size -->~22 KB<!-- /stats --> gzipped if you load it raw; CDNs like esm.sh minify it
+> JSDoc and all, is <!-- stats:core-source-size -->~27 KB<!-- /stats --> gzipped if you load it raw; CDNs like esm.sh minify it
 > on the fly, so only the vendored-raw path serves the larger file. Each `dist/`
 > file ships with a source map (original source embedded), so devtools — and
 > anyone reading `node_modules` — see the commented code, not the minified one.
@@ -679,7 +679,7 @@ test("rows render and react to a state write", () => {
 ```
 
 Writes are synchronous, so there's nothing to `await` — the assertion runs right
-after the state write. This is how qrp tests *itself* (<!-- stats:tests -->546<!-- /stats --> tests, `node --test` +
+after the state write. This is how qrp tests *itself* (<!-- stats:tests -->566<!-- /stats --> tests, `node --test` +
 happy-dom); your app tests the same way.
 
 ## 📖 API reference

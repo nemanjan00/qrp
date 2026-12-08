@@ -36,6 +36,8 @@
 
 import { effect, renderable } from "../qrp/index.js";
 
+/* global __QRP_DEV__ */
+
 const HOLE = (i) => `__qrp_hole_${i}__`;
 const CHILD_MARKER = (i) => `qrp-hole:${i}`;
 
@@ -334,6 +336,14 @@ export const html = (strings, ...values) => {
 	const tagged = Array.isArray(strings) && strings.raw;
 
 	if(tagged) {
+		// Dev: `${s.count}` is the same one-time read as el("p", {}, s.count) —
+		// run the core's snapshot-read check over the holes.
+		// (The dev switch is spelled out inline — see qrp/index.js — so the
+		// production build folds it to false and drops the block.)
+		if(typeof __QRP_DEV__ !== "undefined" && __QRP_DEV__ && globalThis[Symbol.for("qrp.dev")]) {
+			globalThis[Symbol.for("qrp.dev")].checkBuild("html``", null, values, "a hole");
+		}
+
 		return render(buildMarkup(strings, values), values);
 	}
 

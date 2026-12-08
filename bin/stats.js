@@ -71,11 +71,14 @@ const build = () => {
 	}
 };
 
-// Every shipped .js in dist/ (maps excluded), gzipped one by one — the same sum
-// bin/build.js prints, so the two can't disagree.
+// Every production .js in dist/ (maps and the dist/dev/ dev build excluded) —
+// the same files bin/build.js sums, so the two can't disagree.
+const distFiles = () => fs.readdirSync(abs(DIST), { recursive: true })
+	.filter((file) => file.endsWith(".js") && !file.startsWith("dev/"));
+
+// Gzipped one by one, the same sum bin/build.js prints.
 const measureLibrary = () => {
-	return fs.readdirSync(abs(DIST), { recursive: true })
-		.filter((file) => file.endsWith(".js"))
+	return distFiles()
 		.map((file) => gzipSize(read(path.join(DIST, file))))
 		.reduce((sum, size) => sum + size, 0);
 };
@@ -115,7 +118,7 @@ const measure = () => {
 		coreKB: toKB(gzipSize(read(CORE_DIST))),
 		libraryKB: toKB(measureLibrary()),
 		coreSourceKB: toKB(gzipSize(read(CORE_SOURCE)), 0),
-		modules: fs.readdirSync(abs(DIST), { recursive: true }).filter((file) => file.endsWith(".js")).length,
+		modules: distFiles().length,
 		tests: countTests(),
 		esp32: measureEsp32()
 	};

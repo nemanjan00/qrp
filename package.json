@@ -10,102 +10,127 @@
 	"exports": {
 		".": {
 			"types": "./qrp/index.d.ts",
+			"development": "./dist/dev/qrp.js",
 			"default": "./dist/qrp.js"
 		},
 		"./html": {
 			"types": "./html/index.d.ts",
+			"development": "./dist/dev/html.js",
 			"default": "./dist/html.js"
 		},
 		"./forms": {
 			"types": "./forms/index.d.ts",
+			"development": "./dist/dev/forms.js",
 			"default": "./dist/forms.js"
 		},
 		"./table": {
 			"types": "./table/index.d.ts",
+			"development": "./dist/dev/table.js",
 			"default": "./dist/table.js"
 		},
 		"./collection": {
 			"types": "./collection/index.d.ts",
+			"development": "./dist/dev/collection.js",
 			"default": "./dist/collection.js"
 		},
 		"./datagrid": {
 			"types": "./datagrid/index.d.ts",
+			"development": "./dist/dev/datagrid.js",
 			"default": "./dist/datagrid.js"
 		},
 		"./http": {
 			"types": "./http/index.d.ts",
+			"development": "./dist/dev/http.js",
 			"default": "./dist/http.js"
 		},
 		"./socket": {
 			"types": "./socket/index.d.ts",
+			"development": "./dist/dev/socket.js",
 			"default": "./dist/socket.js"
 		},
 		"./store": {
 			"types": "./store/index.d.ts",
+			"development": "./dist/dev/store.js",
 			"default": "./dist/store.js"
 		},
 		"./host": {
 			"types": "./host/index.d.ts",
+			"development": "./dist/dev/host.js",
 			"default": "./dist/host.js"
 		},
 		"./events": {
 			"types": "./events/index.d.ts",
+			"development": "./dist/dev/events.js",
 			"default": "./dist/events.js"
 		},
 		"./toasts": {
 			"types": "./toasts/index.d.ts",
+			"development": "./dist/dev/toasts.js",
 			"default": "./dist/toasts.js"
 		},
 		"./browser": {
 			"types": "./browser/index.d.ts",
+			"development": "./dist/dev/browser.js",
 			"default": "./dist/browser.js"
 		},
 		"./proto": {
 			"types": "./proto/index.d.ts",
+			"development": "./dist/dev/proto.js",
 			"default": "./dist/proto.js"
 		},
 		"./format": {
 			"types": "./format/index.d.ts",
+			"development": "./dist/dev/format.js",
 			"default": "./dist/format.js"
 		},
 		"./resource": {
 			"types": "./resource/index.d.ts",
+			"development": "./dist/dev/resource.js",
 			"default": "./dist/resource.js"
 		},
 		"./export": {
 			"types": "./export/index.d.ts",
+			"development": "./dist/dev/export.js",
 			"default": "./dist/export.js"
 		},
 		"./spark": {
 			"types": "./spark/index.d.ts",
+			"development": "./dist/dev/spark.js",
 			"default": "./dist/spark.js"
 		},
 		"./scale": {
 			"types": "./scale/index.d.ts",
+			"development": "./dist/dev/scale.js",
 			"default": "./dist/scale.js"
 		},
 		"./timeseries": {
 			"types": "./timeseries/index.d.ts",
+			"development": "./dist/dev/timeseries.js",
 			"default": "./dist/timeseries.js"
 		},
 		"./context": {
 			"types": "./context/index.d.ts",
+			"development": "./dist/dev/context.js",
 			"default": "./dist/context.js"
 		},
 		"./behaviors": {
 			"types": "./behaviors/index.d.ts",
+			"development": "./dist/dev/behaviors.js",
 			"default": "./dist/behaviors.js"
 		},
 		"./utils": {
 			"types": "./utils/index.d.ts",
+			"development": "./dist/dev/utils.js",
 			"default": "./dist/utils.js"
 		},
 		"./behaviors/*": {
 			"types": "./behaviors/*.d.ts",
+			"development": "./dist/dev/behaviors/*.js",
 			"default": "./dist/behaviors/*.js"
 		},
 		"./utils/*": {
 			"types": "./utils/*.d.ts",
+			"development": "./dist/dev/utils/*.js",
 			"default": "./dist/utils/*.js"
 		},
 		"./qrp.css": "./qrp.css",
