@@ -2,7 +2,7 @@
 
 A **live, reactive device dashboard** — served by an **$8 microcontroller off its
 own WiFi**, with no internet, no CDN, and no filesystem. The whole app (HTML + CSS
-+ qrp's core + behaviors + the logic) is **one ~7.7 KB gzipped blob** baked into
++ qrp's core + behaviors + the logic) is **one <!-- stats:esp32-gzip -->~7.7 KB<!-- /stats --> gzipped blob** baked into
 PROGMEM.
 
 **[▶ Live demo](https://qrp.nemanja.top/examples/esp32/dashboard.html)** —
@@ -30,11 +30,11 @@ It's all in [`app.js`](app.js), importing only qrp's core + three behaviors.
 
 | what the browser loads | size |
 |---|---|
-| app JS (qrp core + behaviors + logic, minified) | ~14.2 KB |
-| full HTML page (with inline CSS) | ~18.9 KB |
-| **gzipped — the total flashed to the device** | **~7.7 KB** |
+| app JS (qrp core + behaviors + logic, minified) | <!-- stats:esp32-app -->~14.2 KB<!-- /stats --> |
+| full HTML page (with inline CSS) | <!-- stats:esp32-page -->~18.9 KB<!-- /stats --> |
+| **gzipped — the total flashed to the device** | **<!-- stats:esp32-gzip -->~7.7 KB<!-- /stats -->** |
 
-`react-dom` alone is ~45 KB gzipped — **~6× this entire live dashboard**, before a
+`react-dom` alone is ~45 KB gzipped — **<!-- stats:esp32-vs-react-dom -->~6×<!-- /stats --> this entire live dashboard**, before a
 line of your own UI. On a chip with a few hundred KB of free flash, that gap is
 the difference between "fits with room for your firmware" and "doesn't fit."
 

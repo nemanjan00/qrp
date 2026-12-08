@@ -245,7 +245,7 @@ browser and Node ESM don't auto-resolve a bare directory to `index.js`, so the
   asked; ~doubles the tarball, zero runtime cost). The npm package ships `dist/` (minified) + the hand-written
   `.d.ts` — **not** the raw source `.js` — plus `docs/*.md` + `CHANGELOG.md` (so
   the reference travels with the package: a coding agent reads the API straight
-  out of `node_modules`). Core is **~6.2 KB min+gzip**, whole library ~34.9 KB.
+  out of `node_modules`). Core is **<!-- stats:core-size -->~6.2 KB<!-- /stats --> min+gzip**, whole library <!-- stats:library-size -->~34.9 KB<!-- /stats --> (measured by `npm run stats`).
   `dist/` is gitignored (rebuilt on pack/publish). The consumer still runs zero
   build. (No code-splitting: the opaque `chunk-*.js` files it produced made
   self-hosting on a plain static server confusing — the user rejected chunking.)
@@ -305,7 +305,15 @@ optional sugar.
 - `npm run lint` — ESLint (`eslint:recommended` + the style rules above).
 - `npm run typecheck` — `tsc --noEmit` over the `.d.ts` + `test/types.ts`.
 - `npm run docs` — regenerate `docs/API.md` from the `.d.ts`.
-- `npm run build` — build the minified `dist/` (esbuild; runs on `prepack`).
+- `npm run build` — build the minified `dist/` (esbuild; `prepack` runs
+  `bin/build.js` alone), then `bin/stats.js --no-build`.
+- `npm run stats` — measure core/library min+gzip, raw core gzip, test count and
+  the ESP32 demo sizes into `stats.json`, and rewrite every marked region from
+  it (`<!-- stats:… -->` … `<!-- /stats -->` in md/html, `/*stats:…*/"…"/*/stats*/`
+  in JS — keys in `bin/stats.js`, files in its `FILES`). **Never hand-edit a
+  number inside a marker**; add a key instead. `npm run stats:check` fails on
+  drift (pre-commit + CI). Benchmark timings are NOT measured — they stay
+  hand-written with their source/date.
 
 Package manager: **npm** (a `package-lock.json` is present, so per the skill use
 npm, not yarn). ESLint is pinned to v8 with `@babel/eslint-parser@7` so the
@@ -315,7 +323,7 @@ classic `.eslintrc.json` config works; run the local binary
 ## Pre-commit hook
 
 husky + lint-staged run on every commit (`.husky/pre-commit`): `lint-staged`
-(eslint --fix on staged `*.js`) then `npm test`. Config lives in `package.json`
+(eslint --fix on staged `*.js`), `npm test`, then `npm run stats:check`. Config lives in `package.json`
 (`lint-staged`) and `prepare: husky`.
 
 ## Releasing (do this in order — bumping AFTER publish causes drift)

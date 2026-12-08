@@ -4,10 +4,10 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>qrp — turn data into a dashboard</title>
-	<meta name="description" content="A data-first, declarative frontend framework. Zero runtime dependencies, no build step required — use it with any bundler (Vite/webpack/Rollup) or none at all. Reactivity is a Proxy, the DOM is real; core ~6.2 KB min+gzip (~34.9 KB whole library).">
+	<!-- stats:meta-description --><meta name="description" content="A data-first, declarative frontend framework. Zero runtime dependencies, no build step required — use it with any bundler (Vite/webpack/Rollup) or none at all. Reactivity is a Proxy, the DOM is real; core ~6.2 KB min+gzip (~34.9 KB whole library)."><!-- /stats -->
 	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>📡</text></svg>">
 	<meta property="og:title" content="qrp — turn data into a dashboard">
-	<meta property="og:description" content="A data-first, declarative frontend framework. Zero runtime deps, build-optional (any bundler or none), ~6.2 KB min+gzip core (~34.9 KB whole library).">
+	<!-- stats:og-description --><meta property="og:description" content="A data-first, declarative frontend framework. Zero runtime deps, build-optional (any bundler or none), ~6.2 KB min+gzip core (~34.9 KB whole library)."><!-- /stats -->
 	<link rel="stylesheet" href="./qrp.css">
 	<style>
 		:root {
@@ -190,12 +190,12 @@
 		<section class="hero">
 			<div class="wordmark">qrp</div>
 			<div class="tagline">Turn data into a dashboard. Nothing else.</div>
-			<p class="lede">A data-first, declarative frontend framework. Reactivity is a <code>Proxy</code>, the DOM is real. The published core is ~6.2 KB min+gzip — the number comparable to Solid or React; ~34.9 KB for the whole library. (Use it with any bundler, or none — your call.)</p>
+			<p class="lede">A data-first, declarative frontend framework. Reactivity is a <code>Proxy</code>, the DOM is real. The published core is <!-- stats:core-size -->~6.2 KB<!-- /stats --> min+gzip — the number comparable to Solid or React; <!-- stats:library-size -->~34.9 KB<!-- /stats --> for the whole library. (Use it with any bundler, or none — your call.)</p>
 			<div class="badges">
 				<span class="badge"><b>0</b> dependencies</span>
 				<span class="badge"><b>0</b> required build step</span>
-				<span class="badge"><b>~6.2 KB</b> min+gzip core</span>
-				<span class="badge"><b>521</b> tests</span>
+				<span class="badge"><b><!-- stats:core-size -->~6.2 KB<!-- /stats --></b> min+gzip core</span>
+				<span class="badge"><b><!-- stats:tests -->546<!-- /stats --></b> tests</span>
 				<span class="badge"><b>vanilla-DOM</b> parity on hot paths</span>
 			</div>
 			<div class="cta">
@@ -355,10 +355,10 @@
 				style: "width:100%;height:460px;border:1px solid var(--border);border-radius:8px;background:#0a0d12"
 			}),
 			el("div", { class: "row", style: "justify-content:space-between;align-items:center" },
-				el("span", { style: "color:var(--accent2);font-weight:700;font-size:.85rem" }, "~7 KB gzipped · the whole live dashboard"),
+				el("span", { style: "color:var(--accent2);font-weight:700;font-size:.85rem" }, /*stats:esp32-gzip*/"~7.7 KB"/*/stats*/ + " gzipped · the whole live dashboard"),
 				el("a", { class: "btn", href: "examples/esp32/dashboard.html", target: "_blank" }, "Open the demo ↗")));
 		app.appendChild(section("esp32", "The extreme case", "A live dashboard on a microcontroller.",
-			"The whole library is ~22.3 KB min+gzip, so a useful qrp app needs no server and no CDN — it fits in flash on an ESP32. Not a static form: telemetry streams into reactive bindings, an LED toggles live, the config form rewrites itself with when(), and a WiFi-scan modal comes from portal + trapFocus + dismissable. The chip serves it all from PROGMEM over its own WiFi — no filesystem, no internet, no build on the device.",
+			"The whole library is " + /*stats:library-size*/"~34.9 KB"/*/stats*/ + " min+gzip, so a useful qrp app needs no server and no CDN — it fits in flash on an ESP32. Not a static form: telemetry streams into reactive bindings, an LED toggles live, the config form rewrites itself with when(), and a WiFi-scan modal comes from portal + trapFocus + dismissable. The chip serves it all from PROGMEM over its own WiFi — no filesystem, no internet, no build on the device.",
 			el("div", { class: "demo" },
 				codeWindow("main.cpp", `
 // the entire web app, served from flash:
@@ -367,7 +367,7 @@ void handleRoot() {
     "Content-Encoding", "gzip");
   server.send_P(200, "text/html",
     dashboard_html_gz,
-    dashboard_html_gz_len);   // ~7 KB
+    dashboard_html_gz_len);   // ${/*stats:esp32-gzip*/"~7.7 KB"/*/stats*/}
 }`),
 				espDemo())));
 
@@ -462,7 +462,7 @@ Card("Account",
 			el("div", { class: "hs-sub", style: "margin-top:1.2rem;font-size:.85rem" },
 				"Both touch exactly one node. React spends ", el("strong", {}, "~1000×"), " the JavaScript to find ",
 				el("em", {}, "which"), " — re-running the component and reconciling 10,000 children; qrp's subscription already points at it. ",
-				el("span", { class: "dim" }, "Measured in real Chromium — reproduce with examples/react-compare.html.")));
+				el("span", { class: "dim" }, "Measured 2026-07-14 in real Chromium — reproduce with examples/react-compare.html.")));
 		app.appendChild(section("perf", "Performance", "Change one field. Touch one node.",
 			"The operation where the architecture is categorically different: a single-cell update. Then the full suite — all eight ops, paint-timed in real Chromium against a hand-written keyed vanilla-DOM control (the floor, not another framework). Includes the two we're slower on: clear (1.8×) is the honest weak spot.",
 			perfHeadline(),
@@ -1174,7 +1174,7 @@ effect(() => applyTheme(
 			el("p", { class: "eco-note" }, "Components ported from shadcn/ui (MIT); components and patterns ported from ReUI by Keenthemes (MIT). Neither project endorses qrp-shadcdn.")));
 
 		// footer stats
-		document.getElementById("foot-stats").textContent = "~6.2 KB min+gzip core · 540 tests · built with qrp";
+		document.getElementById("foot-stats").textContent = /*stats:footer*/"~6.2 KB min+gzip core · 546 tests · built with qrp"/*/stats*/;
 	</script>
 </body>
 </html>
