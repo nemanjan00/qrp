@@ -1,5 +1,12 @@
 # Getting started with qrp
 
+> **Want a finished app first?** The
+> **[10-minute tutorial](https://qrp-shadcdn.onrender.com/docs/tutorial/)**
+> goes from an empty folder to a deployed app: a Vite project, qrp from npm,
+> shadcn/ui components copied in as source you own (`npx shadcn@latest add`),
+> state, a keyed list, a form, then static files on any host. This guide is the
+> other way in: qrp's core ideas one by one, with no components and no build.
+
 This is a hands-on tour from an empty file to a small working dashboard. It takes
 about ten minutes and assumes only that you know JavaScript and the DOM. There is
 **no build step required** — you write an HTML file and open it. (For a real project you'd normally use npm + a bundler; qrp works identically either way — see Install below.)

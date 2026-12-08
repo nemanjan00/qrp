@@ -1,7 +1,7 @@
 {
 	"name": "@nemanjan00/qrp",
 	"version": "0.16.0",
-	"description": "A data-first, declarative, low-overhead framework for dashboards. Zero runtime dependencies, no build step required (works with any bundler — Vite/webpack/Rollup/esbuild — or none). The devDependencies below are only for tests, lint, and git hooks.",
+	"description": "Reactive UI on the real DOM: a small Proxy-based core, no build step, and shadcn/ui without React (via qrp-shadcdn). Zero runtime dependencies; works with any bundler (Vite/webpack/Rollup/esbuild) or none.",
 	"type": "module",
 	"license": "MIT",
 	"sideEffects": [

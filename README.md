@@ -2,9 +2,9 @@
 
 <img src="./assets/qrp-logo.svg" alt="qrp" width="420">
 
-### Turn data into a dashboard. Nothing else.
+### Reactive UI on the real DOM: a <!-- stats:core-size -->~6.2 KB<!-- /stats --> core, no build step, and shadcn/ui without React.
 
-A data-first, declarative frontend framework for the browser — reactivity is a `Proxy`, the DOM is real, and no build step is required — bring a bundler or skip it, your call.
+qrp is a small reactive library for the browser: state is a `Proxy`, `el()` returns real elements, and a change updates only the nodes that read it.<br>[qrp-shadcdn](https://qrp-shadcdn.onrender.com/) puts the shadcn/ui components on top, copied into your app as plain JavaScript you own, with qrp as the one shared dependency.
 
 [![npm](https://img.shields.io/npm/v/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=ffb23e&logo=npm)](https://www.npmjs.com/package/@nemanjan00/qrp)
 [![CI](https://img.shields.io/github/actions/workflow/status/nemanjan00/qrp/ci.yml?branch=master&style=flat-square&labelColor=0a0d12&label=CI)](https://github.com/nemanjan00/qrp/actions/workflows/ci.yml)
@@ -15,38 +15,38 @@ A data-first, declarative frontend framework for the browser — reactivity is a
 [![types](https://img.shields.io/badge/TypeScript-.d.ts_included-ffb23e?style=flat-square&labelColor=0a0d12)](#-typescript)
 [![license](https://img.shields.io/npm/l/@nemanjan00/qrp?style=flat-square&labelColor=0a0d12&color=34d399)](LICENSE)
 
-**[🚀 Getting started](docs/GETTING-STARTED.md)** · **[📦 npm](https://www.npmjs.com/package/@nemanjan00/qrp)** · **[▶ Live demo](https://qrp.nemanja.top/)** · **[🧩 shadcn components](https://qrp-shadcdn.onrender.com/)** · **[📖 API reference](docs/API.md)** · **[📝 Changelog](CHANGELOG.md)** · **[💡 Why it exists](#-why-it-exists)**
+**[🎓 10-minute tutorial](https://qrp-shadcdn.onrender.com/docs/tutorial/)** · **[🚀 Getting started](docs/GETTING-STARTED.md)** · **[📦 npm](https://www.npmjs.com/package/@nemanjan00/qrp)** · **[▶ Live demo](https://qrp.nemanja.top/)** · **[🧩 shadcn components](https://qrp-shadcdn.onrender.com/)** · **[📖 API reference](docs/API.md)** · **[📝 Changelog](CHANGELOG.md)** · **[💡 Why it exists](#-why-it-exists)**
 
 </div>
 
 ---
 
-Zero runtime dependencies and **no required build step**. Drop it into a
-`<script type="module">` and run with zero tooling — **or** `npm install` it and
-let your bundler (Vite, webpack, Rollup, esbuild) resolve subpaths and tree-shake.
-Same library either way; the build is your choice, not qrp's. Reactivity is a
-`Proxy`, the DOM is real, and the published core is **<!-- stats:core-size -->~6.2 KB<!-- /stats --> min+gzip** — the
-number that lines up next to Solid (~7 KB) or React (~45 KB). The whole library,
-every module, is **<!-- stats:library-size -->~34.9 KB<!-- /stats --> min+gzip**.
-
-> The npm package ships a minified build (esbuild) — a flat per-module mirror in
-> `dist/`, so a browser pulls the small file — still no build step on *your* end. The readable source,
-> JSDoc and all, is <!-- stats:core-source-size -->~27 KB<!-- /stats --> gzipped if you load it raw; CDNs like esm.sh minify it
-> on the fly, so only the vendored-raw path serves the larger file. Each `dist/`
-> file ships with a source map (original source embedded), so devtools — and
-> anyone reading `node_modules` — see the commented code, not the minified one.
+**New here? Start with the [10-minute tutorial](https://qrp-shadcdn.onrender.com/docs/tutorial/).**
+It goes from an empty folder to a deployed app: a Vite project, qrp from npm,
+shadcn components added with `npx shadcn@latest add` as source you edit,
+state, a keyed list, a form, then static files on any host.
 
 ```js
-import { state, el, mount } from "@nemanjan00/qrp";
+import { state, el, list, mount } from "@nemanjan00/qrp";
 
-const counter = state({ n: 0 });
+const app = state({ todos: [], draft: "" });
 
-mount(document.body, () =>
-  el("button", { onclick: () => counter.n++ }, () => `clicked ${counter.n}×`));
+const add = (event) => {
+	event.preventDefault();
+	app.todos.push({ id: Date.now(), text: app.draft });
+	app.draft = "";
+};
+
+mount(document.body, () => el("form", { onsubmit: add },
+	el("input", { value: () => app.draft, oninput: (event) => { app.draft = event.target.value; } }),
+	el("button", {}, () => `Add #${app.todos.length + 1}`),
+	el("ul", {}, list(() => app.todos, (todo) => todo.id, (todo) => el("li", {}, todo.text)))));
 ```
 
-That's the entire setup. No `createRoot`, no providers, no hydration. You mutate
-data, the DOM follows.
+That's the entire setup: no `createRoot`, no providers, no hydration. A
+function (`() => app.draft`) is reactive, a plain value is a one-time
+snapshot; `list()` keeps one element per key. `npm i @nemanjan00/qrp` and any
+bundler (Vite, webpack, Rollup, esbuild), or no build at all.
 
 > **⚠️ Before implementing anything, read [`docs/SHARP-EDGES.md`](docs/SHARP-EDGES.md).**
 > qrp uses the platform directly, so a few behaviors follow from how the DOM and
@@ -64,44 +64,12 @@ data, the DOM follows.
 
 ---
 
-## 🛰️ Small enough to run on a microcontroller
-
-Because the whole library is <!-- stats:library-size -->~34.9 KB<!-- /stats --> min+gzip, a useful qrp app doesn't need a
-server or a CDN — it fits **in flash on an ESP32**. Not a static form, either: a
-**live dashboard** — telemetry streaming into reactive bindings, an LED you drive,
-a config form that rewrites itself with `when()`, and a WiFi-scan modal built from
-`portal` + `trapFocus` + `dismissable`.
-
-**[▶ Live demo](https://qrp.nemanja.top/examples/esp32/dashboard.html)** ·
-**[full example →](https://github.com/nemanjan00/qrp/tree/master/examples/esp32)** (PlatformIO project + build)
-
-| what the browser loads | size |
-|---|---|
-| qrp core + behaviors + the app, minified | <!-- stats:esp32-app -->~14.2 KB<!-- /stats --> |
-| the whole self-contained HTML page | <!-- stats:esp32-page -->~18.9 KB<!-- /stats --> |
-| **gzipped — the total baked into flash** | **<!-- stats:esp32-gzip -->~7.7 KB<!-- /stats -->** |
-
-`react-dom` alone is ~45 KB gzipped — **<!-- stats:esp32-vs-react-dom -->~6×<!-- /stats --> this entire live dashboard**, before a
-line of your own UI. The chip serves the page from PROGMEM over its own WiFi AP:
-no filesystem, no internet, no build step on the device. This is the
-zero-dependency premise at its literal limit — the "server" is an $8
-microcontroller and the "build pipeline" is `gzip | xxd -i`.
-
-```cpp
-// the entire web app, served straight from flash:
-void handleRoot() {
-  server.sendHeader("Content-Encoding", "gzip");
-  server.send_P(200, "text/html", dashboard_html_gz, dashboard_html_gz_len);
-}
-```
-
----
-
 ## 📥 Install
 
-> New here? The **[Getting Started guide](docs/GETTING-STARTED.md)** is a
-> ten-minute, zero-to-dashboard walkthrough of the five core ideas. This section
-> is the reference; that's the tutorial.
+> New here? The **[10-minute tutorial](https://qrp-shadcdn.onrender.com/docs/tutorial/)**
+> builds and deploys an app with shadcn components; the
+> **[Getting Started guide](docs/GETTING-STARTED.md)** walks through qrp's five
+> core ideas on their own. This section is the reference.
 
 ```sh
 npm i @nemanjan00/qrp
@@ -153,11 +121,13 @@ reactivity (qrp warns in the console when a second copy loads).
 
 ## 🧭 What is qrp?
 
-qrp does **one thing well**: it turns **data** into a **dashboard** — the
-settings panels, forms, tables, and control UIs that make up an admin or
-internal tool. It is not trying to be a general-purpose app framework that
-competes with React. It's the right tool for the enormous class of apps that
-are, at heart, *"render this data, let me edit it, reflect the changes."*
+qrp is the reactive layer, and nothing more: state, real DOM, keyed lists, and
+opt-in modules for forms, tables, fetching and toasts. It grew out of
+dashboards (the settings panels, forms, tables and control UIs of an admin or
+internal tool) and it is still the right tool for the large class of apps that
+are, at heart, *"render this data, let me edit it, reflect the changes."* For
+the components, [qrp-shadcdn](https://qrp-shadcdn.onrender.com/) brings
+shadcn/ui: add only the ones you use, as source you own.
 
 - **Reactive state** is a `Proxy`. Read a key inside an `effect`, and that effect
   re-runs when the key changes — nothing else does.
@@ -453,11 +423,69 @@ set, **[qrp-shadcdn](https://www.npmjs.com/package/@nemanjan00/qrp-shadcdn)** is
 DataTable, Sidebar, Chart, Sonner and the rest) built on qrp, with the same look
 and class strings. **[▶ See them live](https://qrp-shadcdn.onrender.com/)**.
 
+Like shadcn/ui, you add only the components you use, as source you own and
+edit; qrp stays the one npm dependency they share:
+
 ```sh
-npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn
+npm i @nemanjan00/qrp
+npx shadcn@latest add @qrp/button @qrp/dialog   # after pointing components.json at the @qrp registry
 ```
 
+The [tutorial](https://qrp-shadcdn.onrender.com/docs/tutorial/) sets that up
+in ten minutes. Prefer updates to ownership? `npm i @nemanjan00/qrp-shadcdn`
+and import the components; your bundler keeps only the ones you use.
+
+## 🛰️ Small enough to run on a microcontroller
+
+Because the whole library is <!-- stats:library-size -->~34.9 KB<!-- /stats --> min+gzip, a useful qrp app doesn't need a
+server or a CDN — it fits **in flash on an ESP32**. Not a static form, either: a
+**live dashboard** — telemetry streaming into reactive bindings, an LED you drive,
+a config form that rewrites itself with `when()`, and a WiFi-scan modal built from
+`portal` + `trapFocus` + `dismissable`.
+
+**[▶ Live demo](https://qrp.nemanja.top/examples/esp32/dashboard.html)** ·
+**[full example →](https://github.com/nemanjan00/qrp/tree/master/examples/esp32)** (PlatformIO project + build)
+
+| what the browser loads | size |
+|---|---|
+| qrp core + behaviors + the app, minified | <!-- stats:esp32-app -->~14.2 KB<!-- /stats --> |
+| the whole self-contained HTML page | <!-- stats:esp32-page -->~18.9 KB<!-- /stats --> |
+| **gzipped — the total baked into flash** | **<!-- stats:esp32-gzip -->~7.7 KB<!-- /stats -->** |
+
+`react-dom` alone is ~45 KB gzipped — **<!-- stats:esp32-vs-react-dom -->~6×<!-- /stats --> this entire live dashboard**, before a
+line of your own UI. The chip serves the page from PROGMEM over its own WiFi AP:
+no filesystem, no internet, no build step on the device. This is the
+zero-dependency premise at its literal limit — the "server" is an $8
+microcontroller and the "build pipeline" is `gzip | xxd -i`.
+
+```cpp
+// the entire web app, served straight from flash:
+void handleRoot() {
+  server.sendHeader("Content-Encoding", "gzip");
+  server.send_P(200, "text/html", dashboard_html_gz, dashboard_html_gz_len);
+}
+```
+
+---
+
 ## 📊 Performance
+
+### Size
+
+Zero runtime dependencies and **no required build step**. Drop it into a
+`<script type="module">` and run with zero tooling — **or** `npm install` it and
+let your bundler (Vite, webpack, Rollup, esbuild) resolve subpaths and tree-shake.
+Same library either way; the build is your choice, not qrp's. Reactivity is a
+`Proxy`, the DOM is real, and the published core is **<!-- stats:core-size -->~6.2 KB<!-- /stats --> min+gzip** — the
+number that lines up next to Solid (~7 KB) or React (~45 KB). The whole library,
+every module, is **<!-- stats:library-size -->~34.9 KB<!-- /stats --> min+gzip**.
+
+> The npm package ships a minified build (esbuild) — a flat per-module mirror in
+> `dist/`, so a browser pulls the small file — still no build step on *your* end. The readable source,
+> JSDoc and all, is <!-- stats:core-source-size -->~27 KB<!-- /stats --> gzipped if you load it raw; CDNs like esm.sh minify it
+> on the fly, so only the vendored-raw path serves the larger file. Each `dist/`
+> file ships with a source map (original source embedded), so devtools — and
+> anyone reading `node_modules` — see the commented code, not the minified one.
 
 > **Source:** the timings below (µs per update, the paint-timed suite) and the
 > 1-of-40,002 node count were measured on 2026-07-14 in real Chromium with

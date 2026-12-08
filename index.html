@@ -3,11 +3,11 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>qrp — turn data into a dashboard</title>
-	<!-- stats:meta-description --><meta name="description" content="A data-first, declarative frontend framework. Zero runtime dependencies, no build step required — use it with any bundler (Vite/webpack/Rollup) or none at all. Reactivity is a Proxy, the DOM is real; core ~6.2 KB min+gzip (~34.9 KB whole library)."><!-- /stats -->
+	<title>qrp — reactive UI on the real DOM</title>
+	<!-- stats:meta-description --><meta name="description" content="Reactive UI on the real DOM: state is a Proxy, el() returns real elements, and shadcn/ui runs on it without React (qrp-shadcdn). Zero runtime dependencies, no build step required — any bundler or none; core ~6.2 KB min+gzip (~34.9 KB whole library)."><!-- /stats -->
 	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>📡</text></svg>">
-	<meta property="og:title" content="qrp — turn data into a dashboard">
-	<!-- stats:og-description --><meta property="og:description" content="A data-first, declarative frontend framework. Zero runtime deps, build-optional (any bundler or none), ~6.2 KB min+gzip core (~34.9 KB whole library)."><!-- /stats -->
+	<meta property="og:title" content="qrp — reactive UI on the real DOM">
+	<!-- stats:og-description --><meta property="og:description" content="Reactive UI on the real DOM: a ~6.2 KB min+gzip core, no build step, and shadcn/ui without React. Zero runtime deps (~34.9 KB whole library)."><!-- /stats -->
 	<link rel="stylesheet" href="./qrp.css">
 	<style>
 		:root {
@@ -189,8 +189,8 @@
 		     survives even if the module is slow or fails; only the counter is qrp. -->
 		<section class="hero">
 			<div class="wordmark">qrp</div>
-			<div class="tagline">Turn data into a dashboard. Nothing else.</div>
-			<p class="lede">A data-first, declarative frontend framework. Reactivity is a <code>Proxy</code>, the DOM is real. The published core is <!-- stats:core-size -->~6.2 KB<!-- /stats --> min+gzip — the number comparable to Solid or React; <!-- stats:library-size -->~34.9 KB<!-- /stats --> for the whole library. (Use it with any bundler, or none — your call.)</p>
+			<div class="tagline">Reactive UI on the real DOM: a <!-- stats:core-size -->~6.2 KB<!-- /stats --> core, no build step, and shadcn/ui without React.</div>
+			<p class="lede">State is a <code>Proxy</code>, <code>el()</code> returns real elements, and a change updates only the nodes that read it. Add the shadcn/ui components you need with <a href="https://qrp-shadcdn.onrender.com/">qrp-shadcdn</a>, as source you own; qrp stays the one dependency they share. Any bundler, or none.</p>
 			<div class="badges">
 				<span class="badge"><b>0</b> dependencies</span>
 				<span class="badge"><b>0</b> required build step</span>
@@ -199,7 +199,8 @@
 				<span class="badge"><b>vanilla-DOM</b> parity on hot paths</span>
 			</div>
 			<div class="cta">
-				<a class="btn btn-primary" href="./start.html">Get started →</a>
+				<a class="btn btn-primary" href="https://qrp-shadcdn.onrender.com/docs/tutorial/">10-minute tutorial →</a>
+				<a class="btn" href="./start.html">Get started</a>
 				<a class="btn" href="#reactivity">See it run</a>
 				<a class="btn" href="https://github.com/nemanjan00/qrp" target="_blank">GitHub</a>
 			</div>

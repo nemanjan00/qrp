@@ -145,8 +145,8 @@ const regionValues = (stats) => {
 		"esp32-vs-react-dom": `~${Math.round(REACT_DOM_KB / stats.esp32.gzipKB)}×`,
 		"badge-core": badge("core size", "core", `${core} min+gzip`, "ffb23e", "#-performance"),
 		"badge-tests": badge("tests", "tests", `${stats.tests} passing`, "34d399", "#-tests--tooling"),
-		"meta-description": `<meta name="description" content="A data-first, declarative frontend framework. Zero runtime dependencies, no build step required — use it with any bundler (Vite/webpack/Rollup) or none at all. Reactivity is a Proxy, the DOM is real; ${tagline}.">`,
-		"og-description": `<meta property="og:description" content="A data-first, declarative frontend framework. Zero runtime deps, build-optional (any bundler or none), ${core} min+gzip core (${library} whole library).">`,
+		"meta-description": `<meta name="description" content="Reactive UI on the real DOM: state is a Proxy, el() returns real elements, and shadcn/ui runs on it without React (qrp-shadcdn). Zero runtime dependencies, no build step required — any bundler or none; ${tagline}.">`,
+		"og-description": `<meta property="og:description" content="Reactive UI on the real DOM: a ${core} min+gzip core, no build step, and shadcn/ui without React. Zero runtime deps (${library} whole library).">`,
 		"footer": `${core} min+gzip core · ${stats.tests} tests · built with qrp`
 	};
 };
